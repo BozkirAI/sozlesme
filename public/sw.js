@@ -1,11 +1,11 @@
-const CACHE_NAME = "bozkiredu-sozlesme-v2";
+const CACHE_NAME = "bozkiredu-sozlesme-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./brand/favicon.svg",
-  "./brand/bozkiredu-black.svg",
-  "./brand/bozkiredu-white.svg",
+  "./brand/bozkiredu-black.png",
+  "./brand/bozkiredu-white.png",
   "./brand/konplr-black.png",
   "./brand/konplr-white.png",
   "./brand/og-cover.svg",

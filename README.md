@@ -1,14 +1,14 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./public/brand/bozkiredu-white.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./public/brand/bozkiredu-black.svg" />
-    <img alt="BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu" src="./public/brand/bozkiredu-black.svg" height="54" />
+    <source media="(prefers-color-scheme: dark)" srcset="./public/brand/bozkiredu-white.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./public/brand/bozkiredu-black.png" />
+    <img alt="BozkırEdu" src="./public/brand/bozkiredu-black.png" height="36" />
   </picture>
-  &nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/brand/konplr-white.png" />
     <source media="(prefers-color-scheme: light)" srcset="./public/brand/konplr-black.png" />
-    <img alt="KonPLR" src="./public/brand/konplr-black.png" height="32" />
+    <img alt="KonPLR" src="./public/brand/konplr-black.png" height="34" />
   </picture>
 </p>
 

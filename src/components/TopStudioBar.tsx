@@ -1,6 +1,5 @@
 import type { MouseEvent } from "react";
 import {
-  FileCheck2,
   GitCompareArrows,
   Layers,
   Moon,
@@ -101,34 +100,26 @@ export function TopStudioBar({
           <button
             type="button"
             onClick={() => onChangeView("vitrin")}
-            className="pressable inline-flex items-center gap-2 rounded-[var(--radius-control)] px-1 py-0.5 text-left"
-            aria-label="BozkırEdu Sözleşme Stüdyosu ana ekranına dön"
+            className="pressable inline-flex items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1 text-left"
+            aria-label="BozkırEdu × KonPLR Sözleşme Stüdyosu ana ekranına dön"
           >
+            <img
+              src={isDark ? "./brand/bozkiredu-white.png" : "./brand/bozkiredu-black.png"}
+              alt="BozkırEdu"
+              width={91}
+              height={16}
+              className="h-4 w-auto object-contain"
+            />
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--inv-bg)] text-[var(--inv-ink)]"
-              aria-hidden="true"
-            >
-              <FileCheck2 className="h-4 w-4" />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="text-[15px] tracking-tight">
-                <span className="brand-light">bozkır</span>
-                <span className="brand-emphasis">edu</span>
-              </span>
-              <span className="text-[9.5px] font-semibold tracking-wider text-[var(--ink-muted)] uppercase">
-                Sözleşme
-              </span>
-            </span>
-            <span
-              className="mx-0.5 hidden h-5 w-px bg-[var(--border-hairline)] sm:inline-block"
+              className="hidden h-4 w-px bg-[var(--border-hairline)] sm:inline-block"
               aria-hidden="true"
             />
             <img
               src={isDark ? "./brand/konplr-white.png" : "./brand/konplr-black.png"}
               alt="KonPLR"
-              width={57}
-              height={12}
-              className="hidden h-3 w-auto object-contain opacity-90 sm:block"
+              width={71}
+              height={15}
+              className="hidden h-[15px] w-auto object-contain sm:block"
             />
           </button>
 
