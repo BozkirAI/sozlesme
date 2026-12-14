@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#000000"/>
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,0.12)"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <g transform="translate(80, 95)">
+    <text x="0" y="42" font-family="system-ui, sans-serif" font-size="38" fill="#ffffff" letter-spacing="-1">
+      <tspan font-weight="300">bozkır</tspan><tspan font-weight="800" font-style="italic">edu</tspan>
+      <tspan dx="12" font-weight="300" fill="#666666">×</tspan>
+      <tspan dx="12" font-weight="400">Kon</tspan><tspan font-weight="800">PLR</tspan>
+    </text>
+    <text x="0" y="135" font-family="system-ui, sans-serif" font-size="56" font-weight="800" fill="#ffffff" letter-spacing="-1.6">Sözleşme ve Resmi</text>
+    <text x="0" y="202" font-family="system-ui, sans-serif" font-size="56" font-weight="800" fill="#ffffff" letter-spacing="-1.6">Tutanak Stüdyosu</text>
+    <text x="0" y="264" font-family="system-ui, sans-serif" font-size="24" fill="#b5b5b5">Dinamik maddeler, el yazısı imza, SHA-256 mühür ve vektörel A4 PDF.</text>
+    <text x="0" y="302" font-family="system-ui, sans-serif" font-size="24" fill="#b5b5b5">Ücretsiz, reklamsız, filigransız ve %100 çevrimdışı.</text>
+    <g transform="translate(0, 360)">
+      <rect x="0" y="0" width="220" height="44" rx="8" fill="#ffffff"/>
+      <text x="110" y="28" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#000000">sozlesme.bozkiredu.org</text>
+      <rect x="236" y="0" width="164" height="44" rx="8" fill="none" stroke="#444444" stroke-width="1.5"/>
+      <text x="318" y="28" text-anchor="middle" font-family="monospace" font-size="15" fill="#d4d4d4">SHA-256 DOĞRULAMA</text>
+    </g>
+  </g>
+  <g transform="translate(760, 75)">
+    <rect x="0" y="0" width="350" height="480" rx="8" fill="#ffffff"/>
+    <rect x="28" y="30" width="120" height="10" rx="2" fill="#111111"/>
+    <rect x="28" y="48" width="240" height="18" rx="2" fill="#111111"/>
+    <line x1="28" y1="84" x2="322" y2="84" stroke="#111111" stroke-width="1.5"/>
+    <rect x="28" y="102" width="294" height="8" rx="2" fill="#d4d4d4"/>
+    <rect x="28" y="118" width="268" height="8" rx="2" fill="#d4d4d4"/>
+    <rect x="28" y="148" width="140" height="11" rx="2" fill="#111111"/>
+    <rect x="28" y="168" width="294" height="8" rx="2" fill="#e5e5e5"/>
+    <rect x="28" y="184" width="282" height="8" rx="2" fill="#e5e5e5"/>
+    <rect x="28" y="200" width="240" height="8" rx="2" fill="#e5e5e5"/>
+    <rect x="24" y="226" width="302" height="58" rx="5" fill="rgba(217,119,6,0.14)" stroke="#d97706" stroke-width="1.2"/>
+    <rect x="34" y="238" width="130" height="10" rx="2" fill="#92400e"/>
+    <rect x="34" y="256" width="276" height="7" rx="2" fill="#78350f" opacity="0.6"/>
+    <rect x="34" y="269" width="230" height="7" rx="2" fill="#78350f" opacity="0.6"/>
+    <rect x="28" y="320" width="130" height="70" rx="4" fill="#fafafa" stroke="#d4d4d4"/>
+    <path d="M46 364 Q72 332 94 358 T138 352" fill="none" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="192" y="320" width="130" height="70" rx="4" fill="#fafafa" stroke="#d4d4d4"/>
+    <path d="M210 362 Q232 340 256 360 T302 350" fill="none" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="28" y1="416" x2="322" y2="416" stroke="#111111" stroke-width="1"/>
+    <text x="28" y="438" font-family="monospace" font-size="10" fill="#111111">SHA-256: 8f4c...91a2 • DOĞRULANDI</text>
+    <rect x="282" y="424" width="40" height="40" fill="#111111"/>
+    <rect x="288" y="430" width="10" height="10" fill="#ffffff"/>
+    <rect x="306" y="430" width="10" height="10" fill="#ffffff"/>
+    <rect x="288" y="448" width="10" height="10" fill="#ffffff"/>
+  </g>
+</svg>

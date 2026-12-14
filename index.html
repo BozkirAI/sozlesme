@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="./brand/favicon.svg" />
+    <link rel="apple-touch-icon" href="./brand/favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <style>
+      #bozkir-boot-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--boot-bg, #ffffff);
+        color: var(--boot-ink, #000000);
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+        pointer-events: all;
+      }
+      #bozkir-boot-curtain[data-state="open"] {
+        clip-path: inset(0 0 100% 0);
+        pointer-events: none;
+      }
+      #bozkir-boot-curtain[data-state="done"] {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #bozkir-boot-curtain {
+          display: none !important;
+        }
+      }
+      :root[data-animations="off"] #bozkir-boot-curtain {
+        display: none !important;
+      }
+    </style>
+    <script>
+      try {
+        var preset = localStorage.getItem("bozkir-sozlesme-theme-preset");
+        var osDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var darkPresets = { "bw-dark": "#000000", midnight: "#0b0f17" };
+        var lightPresets = { "bw-light": "#ffffff", paper: "#f7f4ec" };
+        var chosen = preset || (osDark ? "bw-dark" : "bw-light");
+        var validPreset = darkPresets[chosen] || lightPresets[chosen] ? chosen : osDark ? "bw-dark" : "bw-light";
+        var isDark = Boolean(darkPresets[validPreset]);
+        var mode = isDark ? "dark" : "light";
+        var bg = darkPresets[validPreset] || lightPresets[validPreset] || "#ffffff";
+        var ink = isDark ? "#ffffff" : "#000000";
+        var root = document.documentElement;
+        root.dataset.theme = mode;
+        root.dataset.preset = validPreset;
+        root.style.setProperty("--boot-bg", bg);
+        root.style.setProperty("--boot-ink", ink);
+        var cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) cs.setAttribute("content", mode);
+        var tc = document.createElement("meta");
+        tc.name = "theme-color";
+        tc.id = "theme-color-override";
+        tc.content = bg;
+        document.head.appendChild(tc);
+        if (localStorage.getItem("bozkir-sozlesme-low-ram") === "1") {
+          root.dataset.animations = "off";
+          root.dataset.effects = "off";
+        }
+      } catch (e) {}
+    </script>
+    <title>BozkırEdu Sözleşme Stüdyosu — Çevrimdışı Dinamik Sözleşme, İmza ve SHA-256 Mühür</title>
+    <meta
+      name="description"
+      content="Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız, filigransız ve çevrimdışı Türkçe sözleşme hazırlama, el yazısı imza, Web Crypto SHA-256 belge bütünlük mührü ve vektörel A4 PDF platformu."
+    />
+    <meta
+      name="keywords"
+      content="freelance sözleşme şablonu, yazılım geliştirme sözleşmesi, grafik tasarım sözleşmesi, gizlilik sözleşmesi NDA, iş teslim tutanağı, KVKK aydınlatma metni, SHA-256 belge doğrulama, çevrimdışı A4 PDF sözleşme, BozkırEdu"
+    />
+    <meta name="author" content="Deniz Çınar Güven (BozkırAI / BozkırEdu)" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://sozlesme.bozkiredu.org/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="BozkırEdu" />
+    <meta
+      property="og:title"
+      content="BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu"
+    />
+    <meta
+      property="og:description"
+      content="6 kapsamlı Türkçe şablon, dinamik koruma maddeleri, çift taraflı el yazısı imza/kaşe, Web Crypto SHA-256 belge mührü, sürüm farkı (diff) ve vektörel A4 PDF çıktısı. %100 çevrimdışı."
+    />
+    <meta property="og:url" content="https://sozlesme.bozkiredu.org/" />
+    <meta
+      property="og:image"
+      content="https://sozlesme.bozkiredu.org/brand/og-cover.svg"
+    />
+    <meta
+      property="og:image:alt"
+      content="BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu bölünmüş A4 çalışma arayüzü"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu"
+    />
+    <meta
+      name="twitter:description"
+      content="Ücretsiz, reklamsız, filigransız ve çevrimdışı Türkçe sözleşme stüdyosu: el yazısı imza, SHA-256 bütünlük mührü, sürüm diff ve vektörel A4 PDF."
+    />
+    <meta
+      name="twitter:image"
+      content="https://sozlesme.bozkiredu.org/brand/og-cover.svg"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu",
+            "alternateName": "BozkırEdu Sözleşme",
+            "url": "https://sozlesme.bozkiredu.org/",
+            "description": "Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız, filigransız ve çevrimdışı çalışabilen dinamik maddeli Türkçe sözleşme oluşturma, çift taraflı el yazısı imza/kaşe, Web Crypto SHA-256 bütünlük mührü ve vektörel A4 PDF üretme platformu.",
+            "inLanguage": "tr",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "author": {
+              "@type": "Person",
+              "name": "Deniz Çınar Güven"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "BozkırEdu",
+              "url": "https://mtal.bozkiredu.org/"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "TRY"
+            },
+            "featureList": [
+              "6 kapsamlı Türkçe sözleşme ve tutanak şablonu",
+              "Dinamik koruma maddeleri ve otomatik yeniden numaralandırma",
+              "Türkçe yazıyla otomatik tutar ve aşamalı ödeme takvimi",
+              "Çift taraflı hız duyarlı el yazısı imza, kaligrafi ve PNG firma kaşesi",
+              "Web Crypto SHA-256 belge bütünlük mührü ve çevrimdışı doğrulama kapısı",
+              "İlk taslak ile güncel taslak arası kelime düzeyinde sürüm farkı (diff)",
+              "Vektörel A4 PDF baskı çıktısı ve çevrimdışı PWA desteği"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "BozkırEdu Sözleşme Stüdyosu verilerimi bir sunucuya gönderir mi?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Hayır. Tüm sözleşme şablonları, taraf bilgileri, imzalar, kaşeler ve SHA-256 doğrulama işlemleri yalnızca kendi tarayıcınızda çalışır. Firma profilleri cihazınızdaki IndexedDB deposunda kalır."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "SHA-256 belge bütünlük mührü nasıl doğrulanır?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Belgeyi mühürlediğinizde tarayıcının Web Crypto API motoru metin, taraflar, ödeme tablosu ve imzalar üzerinden SHA-256 özeti üretir. Dışa aktarılan .bozkirsozlesme.json dosyasını Belge Doğrula sekmesine yüklediğinizde tek bir karakter değişikliği bile anında tespit edilir."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="bozkir-boot-curtain" aria-hidden="true">
+      <div style="font-family:system-ui,-apple-system,sans-serif;letter-spacing:-0.03em;font-size:1.25rem;display:flex;align-items:center;gap:0.55rem;">
+        <span><span style="font-weight:300;">bozkır</span><span style="font-weight:800;font-style:italic;">edu</span></span>
+        <span style="opacity:0.35;font-weight:300;">×</span>
+        <span><span style="font-weight:400;">Kon</span><span style="font-weight:800;">PLR</span></span>
+        <span style="opacity:0.45;font-weight:400;">/</span>
+        <span style="font-weight:600;font-size:0.95rem;letter-spacing:-0.01em;">Sözleşme Stüdyosu</span>
+      </div>
+    </div>
+    <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:2rem auto;padding:1.5rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.6">
+        <h1>BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu</h1>
+        <p>
+          Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız,
+          filigransız ve çevrimdışı çalışabilen Türkçe sözleşme stüdyosu.
+        </p>
+        <h2>Dahili 6 Türkçe Şablon</h2>
+        <ul>
+          <li>Freelance Yazılım, Web ve Mobil Uygulama Geliştirme Sözleşmesi</li>
+          <li>Grafik, Marka ve UI/UX Tasarım Hizmet Sözleşmesi</li>
+          <li>Karşılıklı Gizlilik ve Sır Saklama Sözleşmesi (NDA)</li>
+          <li>Proje / İş Teslim ve Kesin Kabul Tutanağı</li>
+          <li>Aylık Bakım, Sunucu ve Teknik Destek Sözleşmesi</li>
+          <li>KVKK Aydınlatma Metni ve Açık Rıza Beyanı</li>
+        </ul>
+        <p>
+          Çift taraflı el yazısı imza, Web Crypto SHA-256 belge bütünlük mührü ve vektörel A4 PDF
+          üretmek için tarayıcınızda JavaScript'i etkinleştirin.
+        </p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

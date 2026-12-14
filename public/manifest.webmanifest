@@ -1,0 +1,20 @@
+{
+  "name": "BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu",
+  "short_name": "BozkırEdu Sözleşme",
+  "description": "Ücretsiz, reklamsız, filigransız ve çevrimdışı dinamik maddeli Türkçe sözleşme oluşturma, el yazısı imza, Web Crypto SHA-256 mühür ve vektörel A4 PDF stüdyosu.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "lang": "tr",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

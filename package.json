@@ -1,0 +1,42 @@
+{
+  "name": "bozkiredu-sozlesme",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu — ücretsiz, reklamsız, çevrimdışı çalışabilen dinamik sözleşme, el yazısı imza, Web Crypto SHA-256 mühür ve vektörel A4 PDF platformu.",
+  "author": "Deniz Çınar Güven (BozkırAI / BozkırEdu & KonPLR)",
+  "license": "MIT",
+  "homepage": "https://sozlesme.bozkiredu.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BozkirAI/sozlesme"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check:budget": "node scripts/check-budget.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.5.2",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  }
+}
