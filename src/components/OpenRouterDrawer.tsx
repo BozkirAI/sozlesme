@@ -11,7 +11,11 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import type { ContractDocument, RenderedClause } from "../types/contract";
+import type {
+  AppLocale,
+  ContractDocument,
+  RenderedClause,
+} from "../types/contract";
 import {
   buildKeylessPrompt,
   DEFAULT_FREE_MODELS,
@@ -24,9 +28,11 @@ import {
   type AssistantTask,
   type FreeModelOption,
 } from "../lib/openrouter";
+import { getUiStrings } from "../lib/i18n";
 import { IconMorphButton } from "./IconMorphButton";
 
 interface OpenRouterDrawerProps {
+  locale: AppLocale;
   open: boolean;
   onClose: () => void;
   doc: ContractDocument;
@@ -35,12 +41,14 @@ interface OpenRouterDrawerProps {
 }
 
 export function OpenRouterDrawer({
+  locale,
   open,
   onClose,
   doc,
   clauses,
   onInsertCustomClause,
 }: OpenRouterDrawerProps) {
+  const t = getUiStrings(locale);
   const [apiKey, setApiKey] = useState(() => readOpenRouterKey());
   const [showKey, setShowKey] = useState(false);
   const [models, setModels] = useState<FreeModelOption[]>([
@@ -72,7 +80,7 @@ export function OpenRouterDrawer({
 
   if (!open) return null;
 
-  const promptText = buildKeylessPrompt(task, doc, clauses, userNeed);
+  const promptText = buildKeylessPrompt(task, doc, clauses, userNeed, locale);
 
   const handleRefreshModels = async () => {
     setLoadingModels(true);
@@ -81,11 +89,7 @@ export function OpenRouterDrawer({
       const fresh = await fetchLiveFreeModels();
       setModels(fresh);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Ücretsiz modeller güncellenemedi. Çevrimdışı olabilirsiniz."
-      );
+      setError(err instanceof Error ? err.message : t.ai.refreshError);
     } finally {
       setLoadingModels(false);
     }
@@ -97,15 +101,13 @@ export function OpenRouterDrawer({
       setCopiedPrompt(true);
       window.setTimeout(() => setCopiedPrompt(false), 1600);
     } catch {
-      setError("Panoya kopyalama tarayıcı tarafından engellendi.");
+      setError(t.ai.copyBlockedError);
     }
   };
 
   const handleRunModel = async () => {
     if (!apiKey.trim()) {
-      setError(
-        "Doğrudan çalıştırmak için OpenRouter API anahtarı girin veya anahtarsız istemi kopyalayın."
-      );
+      setError(t.ai.needKeyError);
       return;
     }
     setRunning(true);
@@ -115,12 +117,11 @@ export function OpenRouterDrawer({
         apiKey: apiKey.trim(),
         model: selectedModel,
         prompt: promptText,
+        locale,
       });
       setOutput(reply);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Model isteği tamamlanamadı."
-      );
+      setError(err instanceof Error ? err.message : t.ai.runError);
     } finally {
       setRunning(false);
     }
@@ -132,7 +133,7 @@ export function OpenRouterDrawer({
       .split(/\r?\n/)
       .map((l) => l.replace(/^#+\s*/, "").trim())
       .filter(Boolean);
-    const title = lines[0]?.slice(0, 90) || "EK ÖZEL MADDE";
+    const title = lines[0]?.slice(0, 90) || t.ai.defaultCustomTitle;
     const paragraphs = lines.length > 1 ? lines.slice(1) : [output.trim()];
     onInsertCustomClause(title, paragraphs);
     setInsertedFlash(true);
@@ -153,16 +154,19 @@ export function OpenRouterDrawer({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[var(--ink-primary)]" aria-hidden="true" />
+            <Sparkles
+              className="h-4 w-4 text-[var(--ink-primary)]"
+              aria-hidden="true"
+            />
             <div>
               <h2
                 id="openrouter-drawer-title"
                 className="text-sm font-bold text-[var(--ink-primary)]"
               >
-                İsteğe Bağlı OpenRouter BYOK Asistanı
+                {t.ai.title}
               </h2>
               <p className="text-[11px] text-[var(--ink-muted)]">
-                Anahtar yalnızca tarayıcınızda (localStorage) saklanır. Anahtarsız da çalışır.
+                {t.ai.subtitle}
               </p>
             </div>
           </div>
@@ -170,7 +174,7 @@ export function OpenRouterDrawer({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Madde asistanı çekmecesini kapat"
+            aria-label={t.ai.closeAria}
             className="btn-subtle pressable inline-flex h-8 w-8 items-center justify-center"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -182,14 +186,14 @@ export function OpenRouterDrawer({
           {/* Task Selector */}
           <div>
             <div className="mb-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
-              Ne yapmak istiyorsunuz?
+              {t.ai.taskPrompt}
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {(
                 [
-                  { id: "draft-clause", label: "Ek Madde Yaz" },
-                  { id: "plain-summary", label: "Sade Özetle" },
-                  { id: "risk-check", label: "Eksik Kontrol" },
+                  { id: "draft-clause", label: t.ai.taskDraft },
+                  { id: "plain-summary", label: t.ai.taskSummary },
+                  { id: "risk-check", label: t.ai.taskRisk },
                 ] as const
               ).map((item) => (
                 <button
@@ -215,10 +219,10 @@ export function OpenRouterDrawer({
               className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]"
             >
               {task === "draft-clause"
-                ? "Projeye özel madde konusu"
+                ? t.ai.needLabelDraft
                 : task === "plain-summary"
-                  ? "Özetlenecek karmaşık madde (boş bırakırsanız tüm sözleşme)"
-                  : "Ek odak noktası (isteğe bağlı)"}
+                  ? t.ai.needLabelSummary
+                  : t.ai.needLabelRisk}
             </label>
             <textarea
               id="ai-need-input"
@@ -227,8 +231,8 @@ export function OpenRouterDrawer({
               onChange={(e) => setUserNeed(e.target.value)}
               placeholder={
                 task === "draft-clause"
-                  ? "Örn: Üçüncü parti OpenAI / bulut faturalarının müşteriye ait olması ve teslim sonrası 30 gün hata garantisi..."
-                  : "Örn: Müşteriden gelen uzun tazminat paragrafını buraya yapıştırın..."
+                  ? t.ai.needPlaceholderDraft
+                  : t.ai.needPlaceholderSummary
               }
               className="studio-input resize-y"
             />
@@ -238,21 +242,20 @@ export function OpenRouterDrawer({
           <div className="rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[var(--ink-primary)]">
-                Anahtarsız Kullanım (İstem Kopyala)
+                {t.ai.keylessTitle}
               </span>
               <IconMorphButton
                 active={copiedPrompt}
                 defaultIcon={<Copy className="h-3.5 w-3.5" />}
                 activeIcon={<Check className="h-3.5 w-3.5" />}
-                defaultLabel="İstemi Kopyala"
-                activeLabel="Panoya Kopyalandı"
+                defaultLabel={t.ai.copyPromptBtn}
+                activeLabel={t.ai.copiedPromptBtn}
                 onClick={() => void handleCopyPrompt()}
                 className="btn-outline px-2.5 py-1 text-xs font-semibold"
               />
             </div>
             <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
-              API anahtarı girmeden hazır Türkçe istemi kopyalayıp dilediğiniz sohbet aracında
-              kullanabilirsiniz.
+              {t.ai.keylessDesc}
             </p>
           </div>
 
@@ -260,7 +263,7 @@ export function OpenRouterDrawer({
           <div className="surface-card space-y-3 p-3.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink-primary)]">
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>OpenRouter Ücretsiz API (BYOK)</span>
+              <span>{t.ai.byokTitle}</span>
             </div>
 
             <div>
@@ -268,7 +271,7 @@ export function OpenRouterDrawer({
                 htmlFor="openrouter-key"
                 className="mb-1 block text-[11px] text-[var(--ink-secondary)]"
               >
-                OpenRouter API Anahtarı (yalnızca bu tarayıcıda tutulur)
+                {t.ai.apiKeyLabel}
               </label>
               <div className="flex items-center gap-1.5">
                 <input
@@ -286,7 +289,7 @@ export function OpenRouterDrawer({
                 <button
                   type="button"
                   onClick={() => setShowKey((s) => !s)}
-                  aria-label={showKey ? "Anahtarı gizle" : "Anahtarı göster"}
+                  aria-label={showKey ? t.ai.hideKeyAria : t.ai.showKeyAria}
                   className="btn-subtle pressable inline-flex h-9 w-9 shrink-0 items-center justify-center"
                 >
                   {showKey ? (
@@ -304,7 +307,7 @@ export function OpenRouterDrawer({
                   htmlFor="openrouter-model"
                   className="text-[11px] text-[var(--ink-secondary)]"
                 >
-                  Ücretsiz Model Seçimi
+                  {t.ai.modelLabel}
                 </label>
                 <button
                   type="button"
@@ -316,7 +319,7 @@ export function OpenRouterDrawer({
                     className={`h-3 w-3 ${loadingModels ? "animate-spin" : ""}`}
                     aria-hidden="true"
                   />
-                  Canlı Modelleri Yenile
+                  {t.ai.refreshModelsBtn}
                 </button>
               </div>
               <select
@@ -343,9 +346,7 @@ export function OpenRouterDrawer({
               className="btn-ink pressable flex w-full items-center justify-center gap-1.5 py-2 text-xs font-semibold disabled:opacity-45"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {running ? "Ücretsiz Model Yanıtlıyor..." : "OpenRouter ile Üret"}
-              </span>
+              <span>{running ? t.ai.runningBtn : t.ai.runBtn}</span>
             </button>
           </div>
 
@@ -362,15 +363,15 @@ export function OpenRouterDrawer({
             <div className="surface-card space-y-2.5 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[var(--ink-primary)]">
-                  Model Yanıtı
+                  {t.ai.outputTitle}
                 </span>
                 {task === "draft-clause" && (
                   <IconMorphButton
                     active={insertedFlash}
                     defaultIcon={<Plus className="h-3.5 w-3.5" />}
                     activeIcon={<Check className="h-3.5 w-3.5" />}
-                    defaultLabel="Özel Madde Olarak Ekle"
-                    activeLabel="Sözleşmeye Eklendi"
+                    defaultLabel={t.ai.insertClauseBtn}
+                    activeLabel={t.ai.insertedClauseBtn}
                     onClick={handleInsertResult}
                     className="btn-ink px-2.5 py-1 text-[11px] font-semibold"
                   />

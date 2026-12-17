@@ -9,10 +9,12 @@ import {
   ShieldCheck,
   WifiOff,
 } from "lucide-react";
-import type { TemplateId } from "../types/contract";
-import { TEMPLATE_CATALOG } from "../lib/templates";
+import type { AppLocale, TemplateId } from "../types/contract";
+import { getTemplateCatalog } from "../lib/templates";
+import { getUiStrings } from "../lib/i18n";
 
 interface LandingShowcaseProps {
+  locale: AppLocale;
   onSelectTemplate: (id: TemplateId) => void;
   onOpenStudio: () => void;
   onOpenVerify: () => void;
@@ -20,11 +22,15 @@ interface LandingShowcaseProps {
 }
 
 export function LandingShowcase({
+  locale,
   onSelectTemplate,
   onOpenStudio,
   onOpenVerify,
   onOpenDiff,
 }: LandingShowcaseProps) {
+  const t = getUiStrings(locale);
+  const catalog = getTemplateCatalog(locale);
+
   const handlePointerMove = (e: PointerEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
@@ -38,25 +44,23 @@ export function LandingShowcase({
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1">
             <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-            Sunucusuz ve %100 Çevrimdışı PWA
+            {t.landing.badgeOffline}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            Web Crypto SHA-256 Bütünlük Mührü
+            {t.landing.badgeCrypto}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-3 py-1">
-            MIT Açık Kaynak • Reklamsız ve Filigransız
+            {t.landing.badgeLicense}
           </span>
         </div>
 
         <h1 className="mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-5xl sm:leading-[1.08]">
-          BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu
+          {t.landing.heroTitle}
         </h1>
 
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-          Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için tarayıcıda çalışan
-          dinamik maddeli sözleşme stüdyosu. Çift taraflı el yazısı imza ekleyin, belgeyi
-          SHA-256 ile mühürleyin ve filigransız vektörel A4 PDF alın.
+          {t.landing.heroSubtitle}
         </p>
 
         <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -65,7 +69,7 @@ export function LandingShowcase({
             onClick={onOpenStudio}
             className="btn-ink pressable inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold"
           >
-            <span>Stüdyoyu Aç</span>
+            <span>{t.landing.ctaOpenStudio}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
@@ -74,7 +78,7 @@ export function LandingShowcase({
             className="btn-outline pressable inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            <span>Belge Doğrula (SHA-256)</span>
+            <span>{t.landing.ctaVerify}</span>
           </button>
           <button
             type="button"
@@ -82,7 +86,7 @@ export function LandingShowcase({
             className="btn-subtle pressable inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold"
           >
             <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
-            <span>Sürüm Farkı İncele</span>
+            <span>{t.landing.ctaDiff}</span>
           </button>
         </div>
       </section>
@@ -95,11 +99,10 @@ export function LandingShowcase({
               id="templates-heading"
               className="text-xl font-bold text-[var(--ink-primary)] sm:text-2xl"
             >
-              6 Kapsamlı Türkçe Şablon
+              {t.landing.templatesHeading}
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Bir şablon seçin; tarafları, ödeme takvimini ve koruma maddelerini canlı A4 kâğıdı
-              üzerinde düzenleyin.
+              {t.landing.templatesSubtitle}
             </p>
           </div>
           <span className="font-mono-code text-xs text-[var(--ink-muted)]">
@@ -108,7 +111,7 @@ export function LandingShowcase({
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {TEMPLATE_CATALOG.map((tpl) => (
+          {catalog.map((tpl) => (
             <button
               key={tpl.id}
               type="button"
@@ -136,7 +139,7 @@ export function LandingShowcase({
               <div className="mt-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3 text-xs font-semibold text-[var(--ink-primary)]">
                 <span>{tpl.badge}</span>
                 <span className="inline-flex items-center gap-1 transition-transform duration-150 group-hover:translate-x-0.5">
-                  Şablonla Başla
+                  {t.landing.startWithTemplate}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
@@ -148,19 +151,17 @@ export function LandingShowcase({
       {/* Signature Capabilities */}
       <section
         className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] py-10 md:grid-cols-3"
-        aria-label="Öne çıkan stüdyo özellikleri"
+        aria-label={t.landing.capabilitiesAria}
       >
         <div className="surface-card p-5">
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] bg-[var(--inv-bg)] text-[var(--inv-ink)]">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 className="mt-3 text-base font-bold text-[var(--ink-primary)]">
-            Web Crypto SHA-256 Mührü ve Doğrulama Kapısı
+            {t.landing.cap1Title}
           </h3>
           <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-            Sözleşme metni, tutarlar ve imzalar tarayıcınızın yerleşik kriptografi motoruyla
-            özetlenir. Sonradan tek bir virgül bile değiştirilse doğrulama kapısı sahteciliği
-            yakalar.
+            {t.landing.cap1Desc}
           </p>
         </div>
 
@@ -169,11 +170,10 @@ export function LandingShowcase({
             <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 className="mt-3 text-base font-bold text-[var(--ink-primary)]">
-            Madde Bazlı Sürüm Farkı (Diff) İnceleyicisi
+            {t.landing.cap2Title}
           </h3>
           <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-            Müşteri revizesi geldiğinde İlk Taslak ile Güncel Taslak arasındaki eklenen ve silinen
-            kelimeleri madde bazında yeşil ve kırmızı vurgularla inceleyin.
+            {t.landing.cap2Desc}
           </p>
         </div>
 
@@ -182,28 +182,28 @@ export function LandingShowcase({
             <FileSignature className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 className="mt-3 text-base font-bold text-[var(--ink-primary)]">
-            Çift Taraflı El Yazısı İmza ve Vektörel A4 PDF
+            {t.landing.cap3Title}
           </h3>
           <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-            Hız duyarlı Bézier mürekkep çizimi, kaligrafik imza ve PNG firma kaşesi ekleyin;
-            sayfa kırılımı korumalı, QR kodlu ve filigransız A4 çıktı alın.
+            {t.landing.cap3Desc}
           </p>
         </div>
       </section>
 
       {/* Transparent Legal Notice */}
       <aside
-        aria-label="Hukuki bilgilendirme"
+        aria-label={t.landing.disclaimerAria}
         className="flex items-start gap-3 rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)]"
       >
-        <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-primary)]" aria-hidden="true" />
+        <Scale
+          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-primary)]"
+          aria-hidden="true"
+        />
         <div>
           <strong className="font-semibold text-[var(--ink-primary)]">
-            Şeffaf Bilgilendirme:
+            {t.landing.disclaimerLabel}
           </strong>{" "}
-          Bu platformda sunulan şablonlar genel ticari örnek niteliğindedir ve resmi avukatlık ya
-          da hukuk müşavirliği hizmeti yerine geçmez. Yüksek tutarlı veya özel düzenlemeye tabi
-          sözleşmelerde yetkili bir hukukçudan görüş almanız önerilir.
+          {t.landing.disclaimerBody}
         </div>
       </aside>
 
@@ -212,8 +212,11 @@ export function LandingShowcase({
         <div className="flex flex-wrap items-center gap-2">
           <Printer className="h-3.5 w-3.5" aria-hidden="true" />
           <span>
-            Geliştirici: <strong className="text-[var(--ink-primary)]">Deniz Çınar Güven</strong>{" "}
-            (BozkırAI / BozkırEdu × KonPLR) • MIT Lisansı
+            {t.landing.developerLabel}{" "}
+            <strong className="text-[var(--ink-primary)]">
+              Deniz Çınar Güven
+            </strong>{" "}
+            (BozkırAI / BozkırEdu × KonPLR) • {t.landing.licenseShort}
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -223,7 +226,7 @@ export function LandingShowcase({
             rel="noreferrer"
             className="underline decoration-[var(--border-hairline)] underline-offset-4 hover:text-[var(--ink-primary)]"
           >
-            BozkırEdu MTAL Kampüsü
+            {t.landing.mtalLink}
           </a>
           <a
             href="https://github.com/BozkirAI/sozlesme"

@@ -21,7 +21,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%C5%9Eablon-6%20T%C3%BCrk%C3%A7e%20%C5%9Eablon-000000?style=flat-square" alt="6 Türkçe Şablon" />
+  <img src="https://img.shields.io/badge/Dil-TR%20%7C%20EN-000000?style=flat-square" alt="Türkçe ve İngilizce" />
+  <img src="https://img.shields.io/badge/%C5%9Eablon-6%20%C5%9Eablon-000000?style=flat-square" alt="6 Şablon" />
   <img src="https://img.shields.io/badge/B%C3%BCt%C3%BCnl%C3%BCk-Web%20Crypto%20SHA--256-000000?style=flat-square" alt="Web Crypto SHA-256" />
   <img src="https://img.shields.io/badge/%C3%87%C4%B1kt%C4%B1-Vekt%C3%B6rel%20A4%20PDF-000000?style=flat-square" alt="Vektörel A4 PDF" />
   <img src="https://img.shields.io/badge/%C3%87al%C4%B1%C5%9Fma-%25100%20%C3%87evrimd%C4%B1%C5%9F%C4%B1%20PWA-000000?style=flat-square" alt="Çevrimdışı PWA" />
@@ -113,6 +114,16 @@ npm run check:budget
 ├── index.html                # Sıfır flaş açılış perdesi, SEO meta, JSON-LD ve noscript
 └── LICENSE                   # MIT Lisansı
 ```
+
+## English summary
+
+BozkırEdu × KonPLR Contract & Official Record Studio (`sozlesme.bozkiredu.org`) is a free, ad-free, watermark-free, offline-first PWA for developers, designers, freelancers, and small businesses. Switch between **Turkish (TR)** and **English (EN)** directly from the top bar.
+
+- **6 bilingual offline templates:** Freelance Software Development, Graphic & UI/UX Design, Mutual NDA, Project Handover & Final Acceptance Certificate, Monthly Maintenance/SLA Retainer, and Personal Data Privacy Notice & Consent.
+- **Dynamic clause engine:** Toggle IP/source code transfer timing, revision caps, non-compete, confidentiality, late penalty, force majeure, termination notice, and jurisdiction with automatic renumbering, live A4 clause spotlight, FLIP transitions, and automatic amount-in-words in both Turkish and English.
+- **Dual signatures & vector A4 PDF:** Velocity-sensitive Bézier ink drawing, 4 vector calligraphy styles, PNG company stamp upload, local `IndexedDB` profiles, and clean `@media print` vector A4 output.
+- **Web Crypto SHA-256 seal & verification gate:** Deterministic browser-side `crypto.subtle.digest` sealing with offline vector QR codes and `.bozkirsozlesme.json` single-character tamper detection.
+- **Version diff & optional OpenRouter BYOK:** Clause-by-clause word diff inspector plus an optional localStorage-only free OpenRouter drawer with keyless copyable prompts.
 
 ## Lisans
 

@@ -1,19 +1,22 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Scale, ShieldCheck } from "lucide-react";
 import type {
+  AppLocale,
   ContractDocument,
   RenderedClause,
   SealRecord,
 } from "../types/contract";
 import {
-  formatCurrencyTR,
-  formatDateTR,
-  formatVatModeTR,
-  numberToTurkishCurrencyWords,
+  formatCurrency,
+  formatDate,
+  formatVatMode,
+  numberToCurrencyWords,
 } from "../lib/turkishNumber";
 import { generateQrMatrix, qrMatrixToSvgPath } from "../lib/qrSvg";
+import { getUiStrings } from "../lib/i18n";
 
 interface A4PreviewPaperProps {
+  locale: AppLocale;
   doc: ContractDocument;
   clauses: RenderedClause[];
   seal: SealRecord | null;
@@ -25,6 +28,7 @@ interface A4PreviewPaperProps {
 const HEX_CHARS = "0123456789abcdef";
 
 export function A4PreviewPaper({
+  locale,
   doc,
   clauses,
   seal,
@@ -32,11 +36,14 @@ export function A4PreviewPaper({
   stampPulse,
   sealScrambleSeq,
 }: A4PreviewPaperProps) {
+  const docLocale: AppLocale = doc.locale ?? locale;
+  const t = getUiStrings(docLocale);
+  const ui = getUiStrings(locale);
+
   const stageRef = useRef<HTMLElement | null>(null);
   const clauseRefs = useRef<Map<string, HTMLElement>>(new Map());
   const prevTopsRef = useRef<Map<string, number>>(new Map());
 
-  // 400ms hex scramble reveal state when sealing
   const [displayedHash, setDisplayedHash] = useState<string>(seal?.hash ?? "");
   const [sealBadgePulse, setSealBadgePulse] = useState(0);
 
@@ -80,7 +87,6 @@ export function A4PreviewPaper({
     return () => cancelAnimationFrame(rafId);
   }, [seal?.hash, sealScrambleSeq]);
 
-  // FLIP animation when clauses are toggled on/off (batched read -> write on GPU transform)
   const clauseOrderSignature = clauses.map((c) => c.key).join("|");
   useLayoutEffect(() => {
     const reduced =
@@ -108,14 +114,12 @@ export function A4PreviewPaper({
         }
       });
 
-      // Invert phase (write all)
       for (const item of animated) {
         item.el.style.transition = "none";
         item.el.style.transform = `translateY(${item.dy}px)`;
         if (item.isNew) item.el.style.opacity = "0";
       }
 
-      // Play phase on next frame
       if (animated.length > 0) {
         requestAnimationFrame(() => {
           for (const item of animated) {
@@ -138,7 +142,6 @@ export function A4PreviewPaper({
     prevTopsRef.current = nextTops;
   }, [clauseOrderSignature]);
 
-  // Live Clause Spotlight: smoothly scroll edited clause inside A4 stage only
   useEffect(() => {
     if (!spotlightEvent) return;
     const el = clauseRefs.current.get(spotlightEvent.key);
@@ -156,7 +159,6 @@ export function A4PreviewPaper({
     });
   }, [spotlightEvent]);
 
-  // Offline vector QR code for footer
   const qrSvg = useMemo(() => {
     const shortHash = seal ? seal.hash.slice(0, 24) : "TASLAK";
     const verifyUrl = `https://sozlesme.bozkiredu.org/#dogrula?ref=${encodeURIComponent(
@@ -170,7 +172,6 @@ export function A4PreviewPaper({
     }
   }, [doc.referenceNo, seal?.hash]);
 
-  // Estimate page count based on content length
   const estimatedPages = useMemo(() => {
     const charTotal = clauses.reduce(
       (sum, c) => sum + c.title.length + c.paragraphs.join(" ").length,
@@ -179,26 +180,26 @@ export function A4PreviewPaper({
     return Math.max(1, Math.ceil((charTotal + 950) / 3100));
   }, [clauses]);
 
-  const activeHashDisplay =
-    displayedHash ||
-    "MÜHÜRLENMEDİ — İMZA & MÜHÜR SEKMESİNDEN SHA-256 ÖZETİ OLUŞTURUN";
+  const activeHashDisplay = displayedHash || t.a4.unsealedPlaceholder;
 
   return (
     <section
       ref={stageRef}
-      aria-label="Canlı A4 sözleşme önizlemesi"
+      aria-label={ui.a4.previewAria}
       className="a4-stage print-only-container thin-scroll flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6"
     >
       {/* Transparent non-printed legal disclaimer ribbon */}
       <div className="no-print mx-auto mb-3 flex max-w-[210mm] items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3 py-2 text-[11px] text-[var(--ink-secondary)]">
         <span className="inline-flex items-center gap-1.5">
-          <Scale className="h-3.5 w-3.5 shrink-0 text-[var(--ink-primary)]" aria-hidden="true" />
-          <span>
-            Genel ticari örnek şablonudur; resmi avukatlık veya hukuk müşavirliği yerine geçmez.
-          </span>
+          <Scale
+            className="h-3.5 w-3.5 shrink-0 text-[var(--ink-primary)]"
+            aria-hidden="true"
+          />
+          <span>{ui.a4.disclaimerShort}</span>
         </span>
         <span className="font-mono-code tabular-nums shrink-0 text-[11px] text-[var(--ink-muted)]">
-          A4 • {clauses.length} Madde • ~{estimatedPages} Sayfa
+          A4 • {clauses.length} {ui.a4.clauseCountUnit} • ~{estimatedPages}{" "}
+          {ui.a4.pageCountUnit}
         </span>
       </div>
 
@@ -214,7 +215,7 @@ export function A4PreviewPaper({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="text-[9pt] font-semibold tracking-[0.14em] text-neutral-600 uppercase">
-                {doc.provider.fullName || "BOZKIREDU SÖZLEŞME STÜDYOSU"}
+                {doc.provider.fullName || "BOZKIREDU × KONPLR"}
               </div>
               <h1 className="mt-1 text-[14.5pt] leading-[1.22] font-bold tracking-[-0.015em] text-black">
                 {doc.title}
@@ -227,21 +228,21 @@ export function A4PreviewPaper({
             </div>
             <div className="shrink-0 text-right font-mono-code text-[8.5pt] leading-[1.45] text-neutral-800 tabular-nums">
               <div>
-                <span className="text-neutral-500">REF NO: </span>
+                <span className="text-neutral-500">{t.a4.refLabel}</span>
                 <strong>{doc.referenceNo}</strong>
               </div>
               <div>
-                <span className="text-neutral-500">TARİH: </span>
-                <strong>{formatDateTR(doc.contractDate)}</strong>
+                <span className="text-neutral-500">{t.a4.dateLabel}</span>
+                <strong>{formatDate(doc.contractDate, docLocale)}</strong>
               </div>
               <div>
-                <span className="text-neutral-500">DURUM: </span>
+                <span className="text-neutral-500">{t.a4.statusLabel}</span>
                 <strong>
                   {seal
-                    ? "MÜHÜRLÜ"
+                    ? t.a4.statusSealed
                     : doc.status === "incelemede"
-                      ? "İNCELEMEDE"
-                      : "TASLAK"}
+                      ? t.a4.statusReview
+                      : t.a4.statusDraft}
                 </strong>
               </div>
             </div>
@@ -251,7 +252,7 @@ export function A4PreviewPaper({
         {/* Compact Structured Party Summary Table */}
         <section
           className="a4-avoid-break mt-4 grid grid-cols-1 gap-3 border border-neutral-300 bg-neutral-50/70 p-3 text-[8.8pt] sm:grid-cols-2"
-          aria-label="Taraf kimlik özeti"
+          aria-label={t.a4.partySummaryAria}
         >
           <div>
             <div className="text-[7.8pt] font-bold tracking-wider text-neutral-600 uppercase">
@@ -261,7 +262,7 @@ export function A4PreviewPaper({
               {doc.provider.fullName || "—"}
             </div>
             <div className="mt-0.5 text-neutral-700">
-              VKN/TCKN:{" "}
+              {t.a4.taxIdShort}{" "}
               <span className="font-mono-code tabular-nums">
                 {doc.provider.taxId || "—"}
               </span>
@@ -280,7 +281,7 @@ export function A4PreviewPaper({
               {doc.client.fullName || "—"}
             </div>
             <div className="mt-0.5 text-neutral-700">
-              VKN/TCKN:{" "}
+              {t.a4.taxIdShort}{" "}
               <span className="font-mono-code tabular-nums">
                 {doc.client.taxId || "—"}
               </span>
@@ -310,8 +311,10 @@ export function A4PreviewPaper({
                 }`}
               >
                 <h2 className="a4-clause-heading text-[10.2pt] font-bold tracking-tight text-black">
-                  <span className="tabular-nums">MADDE {clause.number}</span> —{" "}
-                  {clause.title}
+                  <span className="tabular-nums">
+                    {t.a4.articlePrefix} {clause.number}
+                  </span>{" "}
+                  — {clause.title}
                 </h2>
 
                 <div className="mt-1.5 space-y-1.5 text-justify text-neutral-900">
@@ -332,16 +335,16 @@ export function A4PreviewPaper({
                       <thead>
                         <tr className="bg-neutral-100 text-left text-black">
                           <th className="border border-neutral-400 px-2 py-1.5 font-bold">
-                            Aşama
+                            {t.a4.tableStage}
                           </th>
                           <th className="border border-neutral-400 px-2 py-1.5 font-bold">
-                            Ödeme Koşulu
+                            {t.a4.tableCondition}
                           </th>
                           <th className="border border-neutral-400 px-2 py-1.5 text-right font-bold tabular-nums">
-                            Oran
+                            {t.a4.tableShare}
                           </th>
                           <th className="border border-neutral-400 px-2 py-1.5 text-right font-bold tabular-nums">
-                            Tutar ({formatVatModeTR(doc.vatMode)})
+                            {t.a4.tableAmount} ({formatVatMode(doc.vatMode, docLocale)})
                           </th>
                         </tr>
                       </thead>
@@ -355,10 +358,10 @@ export function A4PreviewPaper({
                               {m.dueCondition}
                             </td>
                             <td className="border border-neutral-300 px-2 py-1.5 text-right font-mono-code tabular-nums">
-                              %{m.percent}
+                              {docLocale === "en" ? `${m.percent}%` : `%${m.percent}`}
                             </td>
                             <td className="border border-neutral-300 px-2 py-1.5 text-right font-mono-code tabular-nums font-semibold">
-                              {formatCurrencyTR(m.amount, doc.currency)}
+                              {formatCurrency(m.amount, doc.currency, docLocale)}
                             </td>
                           </tr>
                         ))}
@@ -367,13 +370,21 @@ export function A4PreviewPaper({
                             colSpan={2}
                             className="border border-neutral-400 px-2 py-1.5"
                           >
-                            TOPLAM ({numberToTurkishCurrencyWords(doc.totalAmount, doc.currency)})
+                            {t.a4.tableTotal} (
+                            {numberToCurrencyWords(
+                              doc.totalAmount,
+                              doc.currency,
+                              docLocale
+                            )}
+                            )
                           </td>
                           <td className="border border-neutral-400 px-2 py-1.5 text-right font-mono-code tabular-nums">
-                            %{doc.milestones.reduce((s, m) => s + m.percent, 0)}
+                            {docLocale === "en"
+                              ? `${doc.milestones.reduce((s, m) => s + m.percent, 0)}%`
+                              : `%${doc.milestones.reduce((s, m) => s + m.percent, 0)}`}
                           </td>
                           <td className="border border-neutral-400 px-2 py-1.5 text-right font-mono-code tabular-nums">
-                            {formatCurrencyTR(doc.totalAmount, doc.currency)}
+                            {formatCurrency(doc.totalAmount, doc.currency, docLocale)}
                           </td>
                         </tr>
                       </tbody>
@@ -387,7 +398,7 @@ export function A4PreviewPaper({
 
         {/* Dual Party Signature & Stamp Block (protected from page split) */}
         <section
-          aria-label="Taraf imza ve kaşe blokları"
+          aria-label={t.a4.signaturesAria}
           className="a4-avoid-break mt-8 border-t border-neutral-400 pt-5"
         >
           <div className="grid grid-cols-2 gap-6">
@@ -401,7 +412,8 @@ export function A4PreviewPaper({
                   {doc.provider.fullName || "—"}
                 </div>
                 <div className="text-[8.2pt] text-neutral-700">
-                  {doc.provider.representative || doc.providerSignature.signerTitle}
+                  {doc.provider.representative ||
+                    doc.providerSignature.signerTitle}
                 </div>
               </div>
 
@@ -410,20 +422,22 @@ export function A4PreviewPaper({
                   <img
                     key={`p-sig-${stampPulse?.side === "provider" ? stampPulse.seq : 0}`}
                     src={doc.providerSignature.dataUrl}
-                    alt={`${doc.provider.roleLabel} imzası`}
+                    alt={t.a4.signatureImgAlt(doc.provider.roleLabel)}
                     className={`max-h-[68px] max-w-full object-contain ${
-                      stampPulse?.side === "provider" ? "stamp-impact-animate" : ""
+                      stampPulse?.side === "provider"
+                        ? "stamp-impact-animate"
+                        : ""
                     }`}
                   />
                 ) : (
                   <span className="text-[8pt] text-neutral-400 italic">
-                    İmza alanı
+                    {t.a4.signaturePlaceholder}
                   </span>
                 )}
                 {doc.providerSignature.stampDataUrl && (
                   <img
                     src={doc.providerSignature.stampDataUrl}
-                    alt="Hizmet Veren kaşesi"
+                    alt={t.a4.providerStampAlt}
                     className="pointer-events-none absolute right-1 bottom-1 h-14 w-14 object-contain opacity-85"
                   />
                 )}
@@ -432,7 +446,7 @@ export function A4PreviewPaper({
               <div className="mt-1.5 flex items-center justify-between text-[7.8pt] text-neutral-600">
                 <span>{doc.providerSignature.signerTitle}</span>
                 <span className="font-mono-code tabular-nums">
-                  {formatDateTR(doc.contractDate)}
+                  {formatDate(doc.contractDate, docLocale)}
                 </span>
               </div>
             </div>
@@ -456,20 +470,20 @@ export function A4PreviewPaper({
                   <img
                     key={`c-sig-${stampPulse?.side === "client" ? stampPulse.seq : 0}`}
                     src={doc.clientSignature.dataUrl}
-                    alt={`${doc.client.roleLabel} imzası`}
+                    alt={t.a4.signatureImgAlt(doc.client.roleLabel)}
                     className={`max-h-[68px] max-w-full object-contain ${
                       stampPulse?.side === "client" ? "stamp-impact-animate" : ""
                     }`}
                   />
                 ) : (
                   <span className="text-[8pt] text-neutral-400 italic">
-                    İmza alanı
+                    {t.a4.signaturePlaceholder}
                   </span>
                 )}
                 {doc.clientSignature.stampDataUrl && (
                   <img
                     src={doc.clientSignature.stampDataUrl}
-                    alt="Hizmet Alan kaşesi"
+                    alt={t.a4.clientStampAlt}
                     className="pointer-events-none absolute right-1 bottom-1 h-14 w-14 object-contain opacity-85"
                   />
                 )}
@@ -478,7 +492,7 @@ export function A4PreviewPaper({
               <div className="mt-1.5 flex items-center justify-between text-[7.8pt] text-neutral-600">
                 <span>{doc.clientSignature.signerTitle}</span>
                 <span className="font-mono-code tabular-nums">
-                  {formatDateTR(doc.contractDate)}
+                  {formatDate(doc.contractDate, docLocale)}
                 </span>
               </div>
             </div>
@@ -490,7 +504,7 @@ export function A4PreviewPaper({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold tracking-wide text-black uppercase">
-                Belge Bütünlük Kodu (Web Crypto SHA-256)
+                {t.a4.integrityHeading}
               </span>
               {seal && (
                 <span
@@ -498,7 +512,7 @@ export function A4PreviewPaper({
                   className="stamp-impact-animate inline-flex items-center gap-1 rounded border border-emerald-700 bg-emerald-50 px-1.5 py-0.5 font-mono-code text-[7.2pt] font-bold text-emerald-900"
                 >
                   <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  DOĞRULANDI
+                  {t.a4.verifiedBadge}
                 </span>
               )}
             </div>
@@ -507,9 +521,11 @@ export function A4PreviewPaper({
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[7.4pt] text-neutral-600">
               <span>Ref: {doc.referenceNo}</span>
-              <span>Doğrulama: sozlesme.bozkiredu.org/#dogrula</span>
+              <span>
+                {t.a4.verifyUrlLabel} sozlesme.bozkiredu.org/#dogrula
+              </span>
               <span className="tabular-nums">
-                Sayfa 1 / {estimatedPages}
+                {t.a4.pageLabel(1, estimatedPages)}
               </span>
             </div>
           </div>
@@ -517,14 +533,14 @@ export function A4PreviewPaper({
           {qrSvg && (
             <div
               className="shrink-0 rounded border border-neutral-300 bg-white p-1"
-              title="Çevrimdışı doğrulanabilir belge QR kodu"
+              title={t.a4.qrTitle}
             >
               <svg
                 viewBox={qrSvg.viewBox}
                 width="62"
                 height="62"
                 role="img"
-                aria-label="Belge bütünlük QR kodu"
+                aria-label={t.a4.qrAria}
                 className="block"
               >
                 <rect width="100%" height="100%" fill="#ffffff" />

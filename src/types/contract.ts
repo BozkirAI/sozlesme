@@ -1,3 +1,5 @@
+export type AppLocale = "tr" | "en";
+
 export type TemplateId =
   | "freelance-yazilim"
   | "grafik-uiux"
@@ -89,6 +91,7 @@ export interface SignatureData {
 
 export interface ContractDocument {
   id: string;
+  locale?: AppLocale;
   referenceNo: string;
   templateId: TemplateId;
   title: string;

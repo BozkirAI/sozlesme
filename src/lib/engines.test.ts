@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   buildRenderedClauses,
   createDocumentFromTemplate,
+  getTemplateCatalog,
   recalcMilestonesTotal,
   syncMilestoneAmountsFromTotal,
   TEMPLATE_CATALOG,
 } from "./templates";
 import {
   formatCurrencyTR,
+  integerToEnglishWords,
   integerToTurkishWords,
+  numberToEnglishCurrencyWords,
   numberToTurkishCurrencyWords,
 } from "./turkishNumber";
 import {
@@ -251,5 +254,53 @@ describe("Çevrimdışı Vektörel QR Kod Üretici", () => {
     const svg = qrMatrixToSvgPath(matrix, 2);
     expect(svg.viewBox).toBe(`0 0 ${matrix.size + 4} ${matrix.size + 4}`);
     expect(svg.pathD.length).toBeGreaterThan(200);
+  });
+});
+
+describe("İngilizce (EN) Çok Dilli Şablonlar, Yazıyla Tutar ve Çapraz Doğrulama", () => {
+  it("tüm 6 İngilizce şablonu eksiksiz oluşturur ve kesintisiz numaralandırır", () => {
+    const enCatalog = getTemplateCatalog("en");
+    expect(enCatalog).toHaveLength(6);
+    for (const meta of enCatalog) {
+      const doc = createDocumentFromTemplate(meta.id, "en");
+      expect(doc.locale).toBe("en");
+      const clauses = buildRenderedClauses(doc);
+      expect(clauses.length).toBeGreaterThanOrEqual(4);
+      clauses.forEach((c, idx) => {
+        expect(c.number).toBe(idx + 1);
+        expect(c.title.length).toBeGreaterThan(2);
+      });
+    }
+  });
+
+  it("İngilizce sayı ve para birimi yazıyla çevirimini doğru üretir", () => {
+    expect(integerToEnglishWords(0)).toBe("Zero");
+    expect(integerToEnglishWords(1000)).toBe("One Thousand");
+    expect(integerToEnglishWords(125430)).toBe(
+      "One Hundred Twenty-Five Thousand Four Hundred Thirty"
+    );
+    expect(numberToEnglishCurrencyWords(4800, "USD")).toBe(
+      "Four Thousand Eight Hundred US Dollars"
+    );
+    expect(numberToEnglishCurrencyWords(1000.5, "EUR")).toBe(
+      "One Thousand Euros and Fifty Cents"
+    );
+    expect(numberToEnglishCurrencyWords(1, "TRY")).toBe("One Turkish Lira");
+  });
+
+  it("İngilizce mühürlenen sözleşmeyi hem TR hem EN arayüzde doğrular ve tek karakter sahteciliği yakalar", async () => {
+    const enDoc = createDocumentFromTemplate("freelance-yazilim", "en");
+    const pkg = await sealContractPackage(enDoc, "2026-12-17T19:00:00.000Z");
+
+    const validInEn = await verifySignedPackage(pkg, "en");
+    const validInTr = await verifySignedPackage(pkg, "tr");
+    expect(validInEn.valid).toBe(true);
+    expect(validInTr.valid).toBe(true);
+
+    const tampered = structuredClone(pkg);
+    tampered.document.totalAmount += 1;
+    const failed = await verifySignedPackage(tampered, "en");
+    expect(failed.valid).toBe(false);
+    expect(failed.reason).toContain("Modification detected");
   });
 });

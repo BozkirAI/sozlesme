@@ -14,17 +14,21 @@ import {
   ZapOff,
 } from "lucide-react";
 import type {
+  AppLocale,
   ContractDocument,
   ContractStatus,
   DocumentFont,
   TemplateId,
   ThemePreset,
 } from "../types/contract";
-import { TEMPLATE_CATALOG } from "../lib/templates";
+import { getTemplateCatalog } from "../lib/templates";
+import { getUiStrings } from "../lib/i18n";
 
 export type AppView = "vitrin" | "studyo" | "diff" | "dogrula";
 
 interface TopStudioBarProps {
+  locale: AppLocale;
+  onChangeLocale: (locale: AppLocale) => void;
   view: AppView;
   onChangeView: (v: AppView) => void;
   doc: ContractDocument;
@@ -45,31 +49,9 @@ interface TopStudioBarProps {
   diffChangedCount: number;
 }
 
-const STATUS_META: Record<
-  ContractStatus,
-  { label: string; dotClass: string; badgeStyle: string }
-> = {
-  taslak: {
-    label: "Taslak",
-    dotClass: "bg-[var(--ink-muted)]",
-    badgeStyle:
-      "border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)]",
-  },
-  incelemede: {
-    label: "İncelemede",
-    dotClass: "bg-[#f59e0b]",
-    badgeStyle:
-      "border-[var(--status-review-border)] bg-[var(--status-review-bg)] text-[var(--status-review-ink)]",
-  },
-  imzalandi: {
-    label: "İmzalandı ve Mühürlendi",
-    dotClass: "bg-[#10b981]",
-    badgeStyle:
-      "border-[var(--status-verified-border)] bg-[var(--status-verified-bg)] text-[var(--status-verified-ink)]",
-  },
-};
-
 export function TopStudioBar({
+  locale,
+  onChangeLocale,
   view,
   onChangeView,
   doc,
@@ -89,7 +71,34 @@ export function TopStudioBar({
   isSealed,
   diffChangedCount,
 }: TopStudioBarProps) {
-  const statusInfo = STATUS_META[isSealed ? "imzalandi" : doc.status];
+  const t = getUiStrings(locale);
+  const catalog = getTemplateCatalog(locale);
+
+  const statusMeta: Record<
+    ContractStatus,
+    { label: string; dotClass: string; badgeStyle: string }
+  > = {
+    taslak: {
+      label: t.nav.statusDraft,
+      dotClass: "bg-[var(--ink-muted)]",
+      badgeStyle:
+        "border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)]",
+    },
+    incelemede: {
+      label: t.nav.statusReview,
+      dotClass: "bg-[#f59e0b]",
+      badgeStyle:
+        "border-[var(--status-review-border)] bg-[var(--status-review-bg)] text-[var(--status-review-ink)]",
+    },
+    imzalandi: {
+      label: t.nav.statusSigned,
+      dotClass: "bg-[#10b981]",
+      badgeStyle:
+        "border-[var(--status-verified-border)] bg-[var(--status-verified-bg)] text-[var(--status-verified-ink)]",
+    },
+  };
+
+  const statusInfo = statusMeta[isSealed ? "imzalandi" : doc.status];
   const isDark = themePreset === "bw-dark" || themePreset === "midnight";
 
   return (
@@ -101,10 +110,14 @@ export function TopStudioBar({
             type="button"
             onClick={() => onChangeView("vitrin")}
             className="pressable inline-flex items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1 text-left"
-            aria-label="BozkırEdu × KonPLR Sözleşme Stüdyosu ana ekranına dön"
+            aria-label={t.nav.brandBackAria}
           >
             <img
-              src={isDark ? "./brand/bozkiredu-white.png" : "./brand/bozkiredu-black.png"}
+              src={
+                isDark
+                  ? "./brand/bozkiredu-white.png"
+                  : "./brand/bozkiredu-black.png"
+              }
               alt="BozkırEdu"
               width={91}
               height={16}
@@ -115,7 +128,9 @@ export function TopStudioBar({
               aria-hidden="true"
             />
             <img
-              src={isDark ? "./brand/konplr-white.png" : "./brand/konplr-black.png"}
+              src={
+                isDark ? "./brand/konplr-white.png" : "./brand/konplr-black.png"
+              }
               alt="KonPLR"
               width={71}
               height={15}
@@ -124,15 +139,15 @@ export function TopStudioBar({
           </button>
 
           <nav
-            aria-label="Ana uygulama görünümleri"
+            aria-label={t.nav.ariaMain}
             className="flex items-center gap-0.5 rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5"
           >
             {(
               [
-                { id: "vitrin", label: "Şablonlar", icon: Layers },
-                { id: "studyo", label: "Stüdyo", icon: PenTool },
-                { id: "diff", label: "Fark", icon: GitCompareArrows },
-                { id: "dogrula", label: "Doğrula", icon: ShieldCheck },
+                { id: "vitrin", label: t.nav.templates, icon: Layers },
+                { id: "studyo", label: t.nav.studio, icon: PenTool },
+                { id: "diff", label: t.nav.diff, icon: GitCompareArrows },
+                { id: "dogrula", label: t.nav.verify, icon: ShieldCheck },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -168,23 +183,23 @@ export function TopStudioBar({
           </nav>
         </div>
 
-        {/* Center/Right: Studio Controls (Template, Font, Status, Undo/Redo, AI, Theme, PDF) */}
+        {/* Center/Right: Studio Controls */}
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 lg:flex-nowrap">
           {view === "studyo" && (
             <>
               <label className="sr-only" htmlFor="topbar-template-select">
-                Sözleşme şablonu seç
+                {t.nav.selectTemplateAria}
               </label>
               <select
                 id="topbar-template-select"
                 value={doc.templateId}
                 onChange={(e) => onSelectTemplate(e.target.value as TemplateId)}
-                className="studio-input !h-8 !min-h-0 !w-auto max-w-[148px] !py-1 !text-xs font-medium"
-                title="Aktif şablonu değiştir"
+                className="studio-input !h-8 !min-h-0 !w-auto max-w-[146px] !py-1 !text-xs font-medium"
+                title={t.nav.selectTemplateTitle}
               >
-                {TEMPLATE_CATALOG.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.shortTitle}
+                {catalog.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.shortTitle}
                   </option>
                 ))}
               </select>
@@ -192,7 +207,7 @@ export function TopStudioBar({
               <button
                 type="button"
                 onClick={onCycleStatus}
-                title="Sözleşme durumunu değiştir (Taslak → İncelemede → İmzalandı)"
+                title={t.nav.statusCycleTitle}
                 className={`pressable inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${statusInfo.badgeStyle}`}
               >
                 <span
@@ -205,7 +220,7 @@ export function TopStudioBar({
               <div
                 className="hidden items-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5 xl:inline-flex"
                 role="group"
-                aria-label="Belge yazı tipi seçimi"
+                aria-label={t.nav.fontGroupAria}
               >
                 <button
                   type="button"
@@ -217,7 +232,7 @@ export function TopStudioBar({
                       : "text-[var(--ink-secondary)]"
                   }`}
                 >
-                  Serif
+                  {t.nav.fontSerif}
                 </button>
                 <button
                   type="button"
@@ -229,7 +244,7 @@ export function TopStudioBar({
                       : "text-[var(--ink-secondary)]"
                   }`}
                 >
-                  Sans
+                  {t.nav.fontSans}
                 </button>
               </div>
 
@@ -238,8 +253,8 @@ export function TopStudioBar({
                   type="button"
                   onClick={onUndo}
                   disabled={!canUndo}
-                  aria-label="Geri al (Ctrl+Z)"
-                  title="Geri al (Ctrl+Z)"
+                  aria-label={t.nav.undoAria}
+                  title={t.nav.undoAria}
                   className="btn-subtle pressable inline-flex h-8 w-8 items-center justify-center disabled:opacity-40"
                 >
                   <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -248,8 +263,8 @@ export function TopStudioBar({
                   type="button"
                   onClick={onRedo}
                   disabled={!canRedo}
-                  aria-label="Yinele (Ctrl+Y)"
-                  title="Yinele (Ctrl+Y)"
+                  aria-label={t.nav.redoAria}
+                  title={t.nav.redoAria}
                   className="btn-subtle pressable inline-flex h-8 w-8 items-center justify-center disabled:opacity-40"
                 >
                   <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -258,32 +273,58 @@ export function TopStudioBar({
             </>
           )}
 
+          {/* TR | EN Language Switcher */}
+          <div
+            className="inline-flex items-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5"
+            role="group"
+            aria-label={t.nav.languageSwitchAria}
+          >
+            <button
+              type="button"
+              onClick={() => onChangeLocale("tr")}
+              aria-pressed={locale === "tr"}
+              className={`rounded-[6px] px-1.5 py-1 font-mono-code text-[11px] font-bold ${
+                locale === "tr"
+                  ? "bg-[var(--inv-bg)] text-[var(--inv-ink)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              TR
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeLocale("en")}
+              aria-pressed={locale === "en"}
+              className={`rounded-[6px] px-1.5 py-1 font-mono-code text-[11px] font-bold ${
+                locale === "en"
+                  ? "bg-[var(--inv-bg)] text-[var(--inv-ink)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onOpenAiDrawer}
             className="btn-subtle pressable inline-flex h-8 items-center gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap"
-            title="İsteğe bağlı ücretsiz OpenRouter BYOK madde asistanı"
+            title={t.nav.aiAssistantTitle}
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden 2xl:inline">Madde Asistanı</span>
+            <span className="hidden 2xl:inline">{t.nav.aiAssistant}</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleLowRam}
             aria-pressed={lowRam}
-            aria-label={
-              lowRam
-                ? "Animasyonsuz ve Düşük RAM modu açık, kapatmak için tıklayın"
-                : "Animasyonsuz ve Düşük RAM modunu aç"
-            }
-            title={
-              lowRam
-                ? "Animasyonsuz / Düşük RAM Modu: Açık"
-                : "Animasyonsuz / Düşük RAM Modu: Kapalı"
-            }
+            aria-label={lowRam ? t.nav.lowRamOnAria : t.nav.lowRamOffAria}
+            title={lowRam ? t.nav.lowRamOnTitle : t.nav.lowRamOffTitle}
             className={`btn-subtle pressable inline-flex h-8 w-8 items-center justify-center ${
-              lowRam ? "border-[var(--border-strong)] bg-[var(--surface-elevated)]" : ""
+              lowRam
+                ? "border-[var(--border-strong)] bg-[var(--surface-elevated)]"
+                : ""
             }`}
           >
             {lowRam ? (
@@ -296,8 +337,8 @@ export function TopStudioBar({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label="Temayı değiştir"
-            title="Temayı değiştir (Aydınlık / Koyu / Sıcak Kâğıt / Gece)"
+            aria-label={t.nav.toggleThemeAria}
+            title={t.nav.toggleThemeTitle}
             className="btn-subtle pressable inline-flex h-8 w-8 items-center justify-center"
           >
             {isDark ? (
@@ -313,7 +354,7 @@ export function TopStudioBar({
             className="btn-ink pressable inline-flex h-8 items-center gap-1.5 px-3 text-xs font-semibold whitespace-nowrap"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>A4 PDF İndir</span>
+            <span>{t.nav.downloadPdf}</span>
           </button>
         </div>
       </div>

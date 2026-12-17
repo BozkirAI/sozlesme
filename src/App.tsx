@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 import { Eye, SlidersHorizontal } from "lucide-react";
 import type {
+  AppLocale,
   ContractStatus,
   DocumentFont,
   SealRecord,
@@ -22,6 +23,11 @@ import {
   getInitialThemePreset,
   THEME_PRESETS,
 } from "./lib/theme";
+import {
+  getInitialLocale,
+  getUiStrings,
+  persistLocale,
+} from "./lib/i18n";
 import { useContractHistory } from "./hooks/useContractHistory";
 import { TopStudioBar, type AppView } from "./components/TopStudioBar";
 import { LandingShowcase } from "./components/LandingShowcase";
@@ -36,9 +42,9 @@ import { OpenRouterDrawer } from "./components/OpenRouterDrawer";
 
 function getInitialViewFromHash(): AppView {
   const hash = window.location.hash.toLowerCase();
-  if (hash.startsWith("#dogrula")) return "dogrula";
+  if (hash.startsWith("#dogrula") || hash.startsWith("#verify")) return "dogrula";
   if (hash.startsWith("#fark") || hash.startsWith("#diff")) return "diff";
-  if (hash.startsWith("#studyo")) return "studyo";
+  if (hash.startsWith("#studyo") || hash.startsWith("#studio")) return "studyo";
   return "vitrin";
 }
 
@@ -56,6 +62,7 @@ export function App() {
     captureBaseline,
   } = useContractHistory();
 
+  const [locale, setLocale] = useState<AppLocale>(() => getInitialLocale());
   const [view, setView] = useState<AppView>(() => getInitialViewFromHash());
   const [configTab, setConfigTab] = useState<ConfigTabId>("taraflar");
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
@@ -79,6 +86,12 @@ export function App() {
     seq: number;
   } | null>(null);
 
+  const t = getUiStrings(locale);
+
+  useEffect(() => {
+    persistLocale(locale);
+  }, [locale]);
+
   // Dismiss zero-flash boot curtain with GPU clip-path ink wipe
   useEffect(() => {
     const curtain = window.document.getElementById("bozkir-boot-curtain");
@@ -92,7 +105,6 @@ export function App() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Sync URL hash lightly for deep-linkable views (#dogrula, #studyo, #fark)
   const changeView = useCallback((next: AppView) => {
     setView(next);
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -108,7 +120,6 @@ export function App() {
     }
   }, []);
 
-  // Any document mutation invalidates the previous cryptographic seal
   const handleDocumentUpdate = useCallback(
     (updater: (prev: typeof doc) => typeof doc) => {
       updateDocument(updater);
@@ -116,6 +127,24 @@ export function App() {
       setSealedPkg(null);
     },
     [updateDocument]
+  );
+
+  const handleChangeLocale = useCallback(
+    (nextLocale: AppLocale) => {
+      if (nextLocale === locale) return;
+      setLocale(nextLocale);
+      // If draft has not diverged from initial baseline, switch active template cleanly to the chosen language.
+      // Otherwise keep user's custom edits and switch the clause renderer locale so no data is lost.
+      const isPristine = JSON.stringify(doc) === JSON.stringify(baseline);
+      if (isPristine) {
+        loadTemplate(doc.templateId, nextLocale);
+      } else {
+        updateDocument((prev) => ({ ...prev, locale: nextLocale }));
+      }
+      setSeal(null);
+      setSealedPkg(null);
+    },
+    [locale, doc, baseline, loadTemplate, updateDocument]
   );
 
   const clauses = useMemo(() => buildRenderedClauses(doc), [doc]);
@@ -135,12 +164,12 @@ export function App() {
 
   const handleSelectTemplate = useCallback(
     (id: TemplateId) => {
-      loadTemplate(id);
+      loadTemplate(id, locale);
       setSeal(null);
       setSealedPkg(null);
       changeView("studyo");
     },
-    [loadTemplate, changeView]
+    [loadTemplate, locale, changeView]
   );
 
   const handleCycleStatus = useCallback(() => {
@@ -235,6 +264,9 @@ export function App() {
   const handleImportVerifiedPackage = useCallback(
     (pkg: SignedPackage) => {
       replaceDocument(pkg.document, true);
+      if (pkg.document.locale === "en" || pkg.document.locale === "tr") {
+        setLocale(pkg.document.locale);
+      }
       setSeal(pkg.seal);
       setSealedPkg(pkg);
       changeView("studyo");
@@ -259,10 +291,12 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main-content" className="skip-link no-print">
-        Ana içeriğe geç
+        {t.skipToContent}
       </a>
 
       <TopStudioBar
+        locale={locale}
+        onChangeLocale={handleChangeLocale}
         view={view}
         onChangeView={changeView}
         doc={doc}
@@ -286,6 +320,7 @@ export function App() {
       <main id="main-content" className="flex flex-1 flex-col">
         {view === "vitrin" && (
           <LandingShowcase
+            locale={locale}
             onSelectTemplate={handleSelectTemplate}
             onOpenStudio={() => changeView("studyo")}
             onOpenVerify={() => changeView("dogrula")}
@@ -307,7 +342,7 @@ export function App() {
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                Yapılandırıcı
+                {t.mobile.configurator}
               </button>
               <button
                 type="button"
@@ -319,7 +354,7 @@ export function App() {
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                A4 Önizleme
+                {t.mobile.preview}
               </button>
             </div>
 
@@ -331,6 +366,7 @@ export function App() {
                 }`}
               >
                 <ContractConfigurator
+                  locale={locale}
                   doc={doc}
                   onUpdate={handleDocumentUpdate}
                   onSpotlightClause={triggerSpotlight}
@@ -347,10 +383,13 @@ export function App() {
 
               <div
                 className={`studio-preview-col h-full min-h-0 min-w-0 ${
-                  mobilePane === "preview" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
+                  mobilePane === "preview"
+                    ? "flex flex-col"
+                    : "hidden lg:flex lg:flex-col"
                 }`}
               >
                 <A4PreviewPaper
+                  locale={locale}
                   doc={doc}
                   clauses={clauses}
                   seal={seal}
@@ -365,6 +404,7 @@ export function App() {
 
         {view === "diff" && (
           <DiffViewer
+            locale={locale}
             baselineDoc={baseline}
             currentDoc={doc}
             onCaptureBaseline={captureBaseline}
@@ -374,6 +414,7 @@ export function App() {
 
         {view === "dogrula" && (
           <VerifyGateView
+            locale={locale}
             currentDoc={doc}
             currentPackage={sealedPkg}
             onImportToStudio={handleImportVerifiedPackage}
@@ -382,6 +423,7 @@ export function App() {
       </main>
 
       <OpenRouterDrawer
+        locale={locale}
         open={aiDrawerOpen}
         onClose={() => setAiDrawerOpen(false)}
         doc={doc}

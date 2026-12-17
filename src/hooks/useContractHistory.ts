@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ContractDocument, TemplateId } from "../types/contract";
+import type { AppLocale, ContractDocument, TemplateId } from "../types/contract";
 import { createDocumentFromTemplate } from "../lib/templates";
 
 const DRAFT_STORAGE_KEY = "bozkir-sozlesme-draft-v1";
@@ -80,15 +80,18 @@ export function useContractHistory() {
     []
   );
 
-  const loadTemplate = useCallback((templateId: TemplateId) => {
-    const fresh = createDocumentFromTemplate(templateId);
-    setHistory((prev) => ({
-      past: [...prev.past.slice(-(MAX_HISTORY - 1)), prev.present],
-      present: fresh,
-      future: [],
-    }));
-    setBaseline(structuredClone(fresh));
-  }, []);
+  const loadTemplate = useCallback(
+    (templateId: TemplateId, locale: AppLocale = "tr") => {
+      const fresh = createDocumentFromTemplate(templateId, locale);
+      setHistory((prev) => ({
+        past: [...prev.past.slice(-(MAX_HISTORY - 1)), prev.present],
+        present: fresh,
+        future: [],
+      }));
+      setBaseline(structuredClone(fresh));
+    },
+    []
+  );
 
   const replaceDocument = useCallback((doc: ContractDocument, resetBase = false) => {
     setHistory((prev) => ({

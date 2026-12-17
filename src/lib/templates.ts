@@ -1,4 +1,5 @@
 import type {
+  AppLocale,
   ContractDocument,
   MilestoneItem,
   RenderedClause,
@@ -11,6 +12,11 @@ import {
   formatVatModeTR,
   numberToTurkishCurrencyWords,
 } from "./turkishNumber";
+import {
+  buildEnglishRenderedClauses,
+  createEnglishDocumentFromTemplate,
+  TEMPLATE_CATALOG_EN,
+} from "./templatesEn";
 
 export const TEMPLATE_CATALOG: readonly TemplateMeta[] = [
   {
@@ -81,8 +87,16 @@ export const TEMPLATE_CATALOG: readonly TemplateMeta[] = [
   },
 ];
 
-export function getTemplateMeta(id: TemplateId): TemplateMeta {
-  return TEMPLATE_CATALOG.find((t) => t.id === id) ?? TEMPLATE_CATALOG[0]!;
+export function getTemplateCatalog(locale: AppLocale = "tr"): readonly TemplateMeta[] {
+  return locale === "en" ? TEMPLATE_CATALOG_EN : TEMPLATE_CATALOG;
+}
+
+export function getTemplateMeta(
+  id: TemplateId,
+  locale: AppLocale = "tr"
+): TemplateMeta {
+  const catalog = getTemplateCatalog(locale);
+  return catalog.find((t) => t.id === id) ?? catalog[0]!;
 }
 
 export function recalcMilestonesTotal(milestones: MilestoneItem[]): number {
@@ -122,7 +136,13 @@ function makeRefNo(templateId: TemplateId): string {
   return `BZK-2026-${prefixMap[templateId]}-042`;
 }
 
-export function createDocumentFromTemplate(templateId: TemplateId): ContractDocument {
+export function createDocumentFromTemplate(
+  templateId: TemplateId,
+  locale: AppLocale = "tr"
+): ContractDocument {
+  if (locale === "en") {
+    return createEnglishDocumentFromTemplate(templateId);
+  }
   const baseDate = "2026-12-14";
   const startDate = "2026-12-16";
   const deliveryDate = "2027-02-15";
@@ -484,8 +504,11 @@ export function createDocumentFromTemplate(templateId: TemplateId): ContractDocu
 }
 
 export function buildRenderedClauses(doc: ContractDocument): RenderedClause[] {
+  const meta = getTemplateMeta(doc.templateId, doc.locale ?? "tr");
+  if (doc.locale === "en") {
+    return buildEnglishRenderedClauses(doc, meta.hasPaymentSchedule);
+  }
   const clauses: Omit<RenderedClause, "number">[] = [];
-  const meta = getTemplateMeta(doc.templateId);
 
   const pName = doc.provider.fullName.trim() || "[Hizmet Veren Unvanı]";
   const cName = doc.client.fullName.trim() || "[Hizmet Alan Unvanı]";

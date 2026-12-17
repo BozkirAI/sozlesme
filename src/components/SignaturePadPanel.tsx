@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent } from "react";
 import { Check, Eraser, ImagePlus, PenTool, Trash2, Type } from "lucide-react";
-import type { SignatureData } from "../types/contract";
+import type { AppLocale, SignatureData } from "../types/contract";
 import {
   buildCalligraphySvgDataUrl,
   CALLIGRAPHY_STYLES,
 } from "../lib/calligraphySvg";
+import { getUiStrings } from "../lib/i18n";
 import { IconMorphButton } from "./IconMorphButton";
 
 interface SignaturePadPanelProps {
+  locale: AppLocale;
   partyLabel: string;
   partyDefaultName: string;
   signature: SignatureData;
@@ -23,12 +25,14 @@ interface StrokePoint {
 }
 
 export function SignaturePadPanel({
+  locale,
   partyLabel,
   partyDefaultName,
   signature,
   onChange,
   onConfirmSignature,
 }: SignaturePadPanelProps) {
+  const t = getUiStrings(locale);
   const [tab, setTab] = useState<"draw" | "type">(
     signature.mode === "type" ? "type" : "draw"
   );
@@ -40,7 +44,6 @@ export function SignaturePadPanel({
   const lastWidthRef = useRef(2.2);
   const hasDrawnRef = useRef(false);
 
-  // Prepare HiDPI canvas once mounted or when switching back to draw tab
   useEffect(() => {
     if (tab !== "draw") return;
     const canvas = canvasRef.current;
@@ -57,7 +60,6 @@ export function SignaturePadPanel({
     ctx.lineJoin = "round";
     ctx.strokeStyle = "#0f172a";
 
-    // Restore existing drawn signature onto canvas if available
     if (signature.mode === "draw" && signature.dataUrl) {
       const img = new Image();
       img.onload = () => {
@@ -117,8 +119,7 @@ export function SignaturePadPanel({
     if (dist < 1.2) return;
 
     const dt = Math.max(pt.t - prev.t, 1);
-    const velocity = dist / dt; // px per ms
-    // Velocity-sensitive fountain ink: faster = thinner, slower = richer stroke
+    const velocity = dist / dt;
     const targetWidth = Math.max(1.05, Math.min(3.5, 3.3 - velocity * 1.45));
     const smoothWidth = lastWidthRef.current * 0.65 + targetWidth * 0.35;
 
@@ -199,7 +200,6 @@ export function SignaturePadPanel({
 
   const handleConfirm = () => {
     if (!signature.dataUrl && !signature.stampDataUrl) {
-      // If user clicks confirm with empty typed name, auto-fill from party name
       if (tab === "type" && partyDefaultName.trim()) {
         const autoUrl = buildCalligraphySvgDataUrl(
           partyDefaultName,
@@ -234,16 +234,14 @@ export function SignaturePadPanel({
             {partyLabel}
           </h3>
           <p className="text-xs text-[var(--ink-muted)]">
-            {signature.confirmedAt
-              ? "İmza A4 belgesine onaylanarak eklendi."
-              : "El yazısı çizin, kaligrafi oluşturun veya PNG kaşe ekleyin."}
+            {signature.confirmedAt ? t.sig.confirmedHint : t.sig.unconfirmedHint}
           </p>
         </div>
 
         <div
           className="inline-flex rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5"
           role="group"
-          aria-label={`${partyLabel} imza yöntemi`}
+          aria-label={t.sig.methodGroupAria(partyLabel)}
         >
           <button
             type="button"
@@ -255,7 +253,7 @@ export function SignaturePadPanel({
             }`}
           >
             <PenTool className="h-3 w-3" aria-hidden="true" />
-            El Yazısı
+            {t.sig.drawTab}
           </button>
           <button
             type="button"
@@ -272,7 +270,7 @@ export function SignaturePadPanel({
             }`}
           >
             <Type className="h-3 w-3" aria-hidden="true" />
-            Kaligrafi
+            {t.sig.typeTab}
           </button>
         </div>
       </div>
@@ -280,7 +278,7 @@ export function SignaturePadPanel({
       {/* Signer title */}
       <div className="mt-3">
         <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">
-          İmza Altı Unvan / Yetkili Bilgisi
+          {t.sig.signerTitleLabel}
         </label>
         <input
           type="text"
@@ -288,7 +286,7 @@ export function SignaturePadPanel({
           onChange={(e) =>
             onChange({ ...signature, signerTitle: e.target.value })
           }
-          placeholder="Örn: Yetkili İmza / Genel Müdür"
+          placeholder={t.sig.signerTitlePlaceholder}
           className="studio-input"
         />
       </div>
@@ -303,14 +301,14 @@ export function SignaturePadPanel({
               onPointerUp={finishStroke}
               onPointerCancel={finishStroke}
               className="block h-[136px] w-full cursor-crosshair touch-none"
-              aria-label={`${partyLabel} el yazısı imza çizim alanı`}
+              aria-label={t.sig.canvasAria(partyLabel)}
             />
             <div
               className="pointer-events-none absolute inset-x-4 bottom-5 border-b border-black/15"
               aria-hidden="true"
             />
             <span className="pointer-events-none absolute bottom-1.5 right-2.5 text-[10px] font-medium text-neutral-400">
-              Hız duyarlı Bézier mürekkep
+              {t.sig.inkBadge}
             </span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2">
@@ -320,14 +318,14 @@ export function SignaturePadPanel({
               className="btn-subtle pressable inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
             >
               <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-              Temizle
+              {t.sig.clearBtn}
             </button>
             <IconMorphButton
               active={confirmedFlash}
               defaultIcon={<Check className="h-3.5 w-3.5" />}
               activeIcon={<Check className="h-3.5 w-3.5" />}
-              defaultLabel="İmzayı Onayla"
-              activeLabel="A4 Kutusuna Basıldı"
+              defaultLabel={t.sig.confirmBtn}
+              activeLabel={t.sig.confirmedBtn}
               onClick={handleConfirm}
               disabled={!signature.dataUrl && !signature.stampDataUrl}
               className="btn-ink px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
@@ -338,7 +336,7 @@ export function SignaturePadPanel({
         <div className="mt-3 space-y-2.5">
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]">
-              İmza Adı Soyadı
+              {t.sig.typedNameLabel}
             </label>
             <input
               type="text"
@@ -346,13 +344,13 @@ export function SignaturePadPanel({
               onChange={(e) =>
                 updateTypedSignature(e.target.value, signature.typedStyle)
               }
-              placeholder={partyDefaultName || "Ad Soyad yazın"}
+              placeholder={partyDefaultName || t.sig.typedNamePlaceholder}
               className="studio-input"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
-            {CALLIGRAPHY_STYLES.map((st) => (
+            {CALLIGRAPHY_STYLES.map((st, idx) => (
               <button
                 key={st.id}
                 type="button"
@@ -368,7 +366,7 @@ export function SignaturePadPanel({
                     : "border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
                 }`}
               >
-                {st.name}
+                {t.sig.styleNames[idx] ?? st.name}
               </button>
             ))}
           </div>
@@ -377,7 +375,7 @@ export function SignaturePadPanel({
             <div className="flex h-20 items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-white p-2">
               <img
                 src={signature.dataUrl}
-                alt={`${partyLabel} kaligrafik imza önizlemesi`}
+                alt={t.sig.previewAlt(partyLabel)}
                 className="max-h-16 object-contain"
               />
             </div>
@@ -388,8 +386,8 @@ export function SignaturePadPanel({
               active={confirmedFlash}
               defaultIcon={<Check className="h-3.5 w-3.5" />}
               activeIcon={<Check className="h-3.5 w-3.5" />}
-              defaultLabel="İmzayı Onayla"
-              activeLabel="A4 Kutusuna Basıldı"
+              defaultLabel={t.sig.confirmBtn}
+              activeLabel={t.sig.confirmedBtn}
               onClick={handleConfirm}
               disabled={!signature.typedName.trim() && !partyDefaultName.trim()}
               className="btn-ink px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
@@ -403,7 +401,7 @@ export function SignaturePadPanel({
         <div className="flex items-center gap-2">
           <label className="btn-subtle pressable inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium">
             <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>PNG Firma Kaşesi Ekle</span>
+            <span>{t.sig.uploadStamp}</span>
             <input
               type="file"
               accept="image/png,image/webp,image/svg+xml"
@@ -416,17 +414,17 @@ export function SignaturePadPanel({
               type="button"
               onClick={() => onChange({ ...signature, stampDataUrl: null })}
               className="btn-subtle pressable inline-flex items-center gap-1 px-2 py-1.5 text-xs text-[var(--status-danger-ink)]"
-              aria-label="Firma kaşesini kaldır"
+              aria-label={t.sig.removeStampAria}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Kaşeyi Kaldır
+              {t.sig.removeStamp}
             </button>
           )}
         </div>
         {signature.stampDataUrl && (
           <img
             src={signature.stampDataUrl}
-            alt="Yüklenen firma kaşesi"
+            alt={t.sig.uploadedStampAlt}
             className="h-10 w-10 rounded border border-[var(--border-hairline)] bg-white object-contain p-0.5"
           />
         )}

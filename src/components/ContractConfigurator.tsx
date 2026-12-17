@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import type {
+  AppLocale,
   ContractDocument,
   CurrencyCode,
   MilestoneItem,
@@ -27,8 +28,8 @@ import {
   syncMilestoneAmountsFromTotal,
 } from "../lib/templates";
 import {
-  formatCurrencyTR,
-  numberToTurkishCurrencyWords,
+  formatCurrency,
+  numberToCurrencyWords,
 } from "../lib/turkishNumber";
 import { TURKISH_PROVINCES } from "../lib/provinces";
 import {
@@ -36,6 +37,7 @@ import {
   listSavedProfiles,
   saveProfileToDb,
 } from "../lib/profileDb";
+import { getUiStrings } from "../lib/i18n";
 import { SignaturePadPanel } from "./SignaturePadPanel";
 import { IconMorphButton } from "./IconMorphButton";
 
@@ -47,20 +49,20 @@ export type ConfigTabId =
   | "maddeler"
   | "imza";
 
-const CONFIG_TABS: readonly {
+const CONFIG_TAB_ICONS: readonly {
   id: ConfigTabId;
-  label: string;
   icon: typeof Users;
 }[] = [
-  { id: "taraflar", label: "Taraflar", icon: Users },
-  { id: "kapsam", label: "Kapsam", icon: FileText },
-  { id: "ucret", label: "Ücret", icon: Coins },
-  { id: "koruma", label: "Koruma", icon: Shield },
-  { id: "maddeler", label: "Maddeler", icon: FilePlus2 },
-  { id: "imza", label: "İmza & Mühür", icon: PenTool },
+  { id: "taraflar", icon: Users },
+  { id: "kapsam", icon: FileText },
+  { id: "ucret", icon: Coins },
+  { id: "koruma", icon: Shield },
+  { id: "maddeler", icon: FilePlus2 },
+  { id: "imza", icon: PenTool },
 ];
 
 interface ContractConfiguratorProps {
+  locale: AppLocale;
   doc: ContractDocument;
   onUpdate: (updater: (prev: ContractDocument) => ContractDocument) => void;
   onSpotlightClause: (clauseKey: string) => void;
@@ -75,6 +77,7 @@ interface ContractConfiguratorProps {
 }
 
 export function ContractConfigurator({
+  locale,
   doc,
   onUpdate,
   onSpotlightClause,
@@ -87,12 +90,14 @@ export function ContractConfigurator({
   activeTab,
   onChangeTab,
 }: ContractConfiguratorProps) {
+  const t = getUiStrings(locale);
+  const docLocale: AppLocale = doc.locale ?? locale;
+
   const [profiles, setProfiles] = useState<SavedProfile[]>([]);
   const [profileSavedFlash, setProfileSavedFlash] = useState(false);
   const [baselineFlash, setBaselineFlash] = useState(false);
   const [jsonFlash, setJsonFlash] = useState(false);
 
-  // Sliding pill measurement for shared CSS linear() spring indicator
   const tabListRef = useRef<HTMLDivElement | null>(null);
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pillTransform, setPillTransform] = useState<{
@@ -117,14 +122,16 @@ export function ContractConfigurator({
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [activeTab]);
+  }, [activeTab, locale]);
 
   useEffect(() => {
     void listSavedProfiles().then(setProfiles);
   }, []);
 
   const handleSaveProviderProfile = async () => {
-    const label = doc.provider.fullName.trim() || "Kayıtlı Firma Profili";
+    const label =
+      doc.provider.fullName.trim() ||
+      (locale === "en" ? "Saved Company Profile" : "Kayıtlı Firma Profili");
     const profile: SavedProfile = {
       id: `prof-${label.toLocaleLowerCase("tr-TR").replace(/[^a-z0-9ğüşöçı]+/g, "-")}`,
       label,
@@ -150,7 +157,8 @@ export function ContractConfigurator({
       providerSignature: {
         ...prev.providerSignature,
         dataUrl: profile.signatureDataUrl ?? prev.providerSignature.dataUrl,
-        stampDataUrl: profile.stampDataUrl ?? prev.providerSignature.stampDataUrl,
+        stampDataUrl:
+          profile.stampDataUrl ?? prev.providerSignature.stampDataUrl,
       },
     }));
     onSpotlightClause("parties");
@@ -178,7 +186,7 @@ export function ContractConfigurator({
 
   return (
     <section
-      aria-label="Sözleşme yapılandırıcı"
+      aria-label={t.config.sectionAria}
       className="no-print flex h-full min-w-0 flex-col border-r border-[var(--border-hairline)] bg-[var(--surface-page)]"
     >
       {/* Tab Strip with Shared Sliding Spring Pill */}
@@ -186,7 +194,7 @@ export function ContractConfigurator({
         <div
           ref={tabListRef}
           role="tablist"
-          aria-label="Sözleşme bölümleri"
+          aria-label={t.config.tablistAria}
           className="thin-scroll relative flex items-center gap-1 overflow-x-auto rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-[3px]"
         >
           {pillTransform.ready && (
@@ -199,21 +207,21 @@ export function ContractConfigurator({
               }}
             />
           )}
-          {CONFIG_TABS.map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
+          {CONFIG_TAB_ICONS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
             return (
               <button
-                key={t.id}
+                key={tab.id}
                 ref={(el) => {
-                  tabButtonRefs.current[t.id] = el;
+                  tabButtonRefs.current[tab.id] = el;
                 }}
                 type="button"
                 role="tab"
-                id={`tab-${t.id}`}
+                id={`tab-${tab.id}`}
                 aria-selected={active}
-                aria-controls={`panel-${t.id}`}
-                onClick={() => onChangeTab(t.id)}
+                aria-controls={`panel-${tab.id}`}
+                onClick={() => onChangeTab(tab.id)}
                 className={`relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150 ${
                   active
                     ? "text-[var(--inv-ink)]"
@@ -221,7 +229,7 @@ export function ContractConfigurator({
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.label}</span>
+                <span>{t.config.tabs[tab.id]}</span>
               </button>
             );
           })}
@@ -230,7 +238,7 @@ export function ContractConfigurator({
 
       {/* Scrollable Tab Body */}
       <div className="thin-scroll flex-1 overflow-y-auto p-4 sm:p-5">
-        {/* TAB 1: TARAFLAR */}
+        {/* TAB 1: PARTIES */}
         {activeTab === "taraflar" && (
           <div
             id="panel-taraflar"
@@ -243,18 +251,18 @@ export function ContractConfigurator({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-xs font-bold text-[var(--ink-primary)]">
-                    Kayıtlı Firma / Kişi Profili (IndexedDB)
+                    {t.config.profilesTitle}
                   </h2>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    Kendi bilgilerinizi yalnızca bu cihaza kaydedin; yeni sözleşmelerde tek tıkla doldurun.
+                    {t.config.profilesDesc}
                   </p>
                 </div>
                 <IconMorphButton
                   active={profileSavedFlash}
                   defaultIcon={<BookmarkPlus className="h-3.5 w-3.5" />}
                   activeIcon={<Check className="h-3.5 w-3.5" />}
-                  defaultLabel="Profilimi Kaydet"
-                  activeLabel="Cihaza Kaydedildi"
+                  defaultLabel={t.config.saveProfile}
+                  activeLabel={t.config.profileSaved}
                   onClick={() => void handleSaveProviderProfile()}
                   className="btn-outline px-2.5 py-1.5 text-xs font-semibold"
                 />
@@ -277,7 +285,7 @@ export function ContractConfigurator({
                       <button
                         type="button"
                         onClick={() => void handleDeleteProfile(p.id)}
-                        aria-label={`${p.label} profilini sil`}
+                        aria-label={t.config.deleteProfileAria(p.label)}
                         className="ml-1 text-[var(--ink-muted)] hover:text-[var(--status-danger-ink)]"
                       >
                         <Trash2 className="h-3 w-3" aria-hidden="true" />
@@ -300,7 +308,7 @@ export function ContractConfigurator({
                     htmlFor="provider-fullname"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Ad Soyad / Şirket Unvanı
+                    {t.config.fullNameLabel}
                   </label>
                   <input
                     id="provider-fullname"
@@ -322,7 +330,7 @@ export function ContractConfigurator({
                     htmlFor="provider-taxid"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    TCKN / VKN
+                    {t.config.taxIdLabel}
                   </label>
                   <input
                     id="provider-taxid"
@@ -344,7 +352,7 @@ export function ContractConfigurator({
                     htmlFor="provider-taxoffice"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Vergi Dairesi
+                    {t.config.taxOfficeLabel}
                   </label>
                   <input
                     id="provider-taxoffice"
@@ -366,7 +374,7 @@ export function ContractConfigurator({
                     htmlFor="provider-address"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Tebligat Adresi
+                    {t.config.addressLabel}
                   </label>
                   <input
                     id="provider-address"
@@ -388,7 +396,7 @@ export function ContractConfigurator({
                     htmlFor="provider-email"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    E-posta
+                    {t.config.emailLabel}
                   </label>
                   <input
                     id="provider-email"
@@ -410,7 +418,7 @@ export function ContractConfigurator({
                     htmlFor="provider-rep"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Yetkili Kişi
+                    {t.config.repLabel}
                   </label>
                   <input
                     id="provider-rep"
@@ -432,7 +440,7 @@ export function ContractConfigurator({
                     htmlFor="provider-iban"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    IBAN (Ödeme Hesabı)
+                    {t.config.ibanLabel}
                   </label>
                   <input
                     id="provider-iban"
@@ -465,7 +473,7 @@ export function ContractConfigurator({
                     htmlFor="client-fullname"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Ad Soyad / Kurum Unvanı
+                    {t.config.clientFullNameLabel}
                   </label>
                   <input
                     id="client-fullname"
@@ -487,7 +495,7 @@ export function ContractConfigurator({
                     htmlFor="client-taxid"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    TCKN / VKN
+                    {t.config.taxIdLabel}
                   </label>
                   <input
                     id="client-taxid"
@@ -509,7 +517,7 @@ export function ContractConfigurator({
                     htmlFor="client-taxoffice"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Vergi Dairesi
+                    {t.config.taxOfficeLabel}
                   </label>
                   <input
                     id="client-taxoffice"
@@ -531,7 +539,7 @@ export function ContractConfigurator({
                     htmlFor="client-address"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Tebligat Adresi
+                    {t.config.addressLabel}
                   </label>
                   <input
                     id="client-address"
@@ -553,7 +561,7 @@ export function ContractConfigurator({
                     htmlFor="client-email"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    E-posta
+                    {t.config.emailLabel}
                   </label>
                   <input
                     id="client-email"
@@ -575,7 +583,7 @@ export function ContractConfigurator({
                     htmlFor="client-rep"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Yetkili Kişi
+                    {t.config.repLabel}
                   </label>
                   <input
                     id="client-rep"
@@ -597,7 +605,7 @@ export function ContractConfigurator({
           </div>
         )}
 
-        {/* TAB 2: KAPSAM */}
+        {/* TAB 2: SCOPE */}
         {activeTab === "kapsam" && (
           <div
             id="panel-kapsam"
@@ -611,7 +619,7 @@ export function ContractConfigurator({
                   htmlFor="doc-title"
                   className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                 >
-                  Belge Başlığı
+                  {t.config.docTitleLabel}
                 </label>
                 <input
                   id="doc-title"
@@ -632,7 +640,7 @@ export function ContractConfigurator({
                     htmlFor="doc-ref"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Belge Referans No
+                    {t.config.refNoLabel}
                   </label>
                   <input
                     id="doc-ref"
@@ -650,7 +658,7 @@ export function ContractConfigurator({
                     htmlFor="doc-date"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Sözleşme Tarihi
+                    {t.config.contractDateLabel}
                   </label>
                   <input
                     id="doc-date"
@@ -669,7 +677,7 @@ export function ContractConfigurator({
                     htmlFor="start-date"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Başlangıç Tarihi
+                    {t.config.startDateLabel}
                   </label>
                   <input
                     id="start-date"
@@ -688,7 +696,7 @@ export function ContractConfigurator({
                     htmlFor="delivery-date"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Teslim / Bitiş Tarihi
+                    {t.config.deliveryDateLabel}
                   </label>
                   <input
                     id="delivery-date"
@@ -709,7 +717,7 @@ export function ContractConfigurator({
                   htmlFor="project-name"
                   className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                 >
-                  Proje / İş Adı
+                  {t.config.projectNameLabel}
                 </label>
                 <input
                   id="project-name"
@@ -729,7 +737,7 @@ export function ContractConfigurator({
                   htmlFor="scope-summary"
                   className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                 >
-                  Konu ve İş Özeti
+                  {t.config.scopeSummaryLabel}
                 </label>
                 <textarea
                   id="scope-summary"
@@ -749,21 +757,24 @@ export function ContractConfigurator({
             <div className="surface-card space-y-2.5 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-[var(--ink-primary)] uppercase">
-                  Teslimat Kalemleri
+                  {t.config.deliverablesHeading}
                 </h3>
                 <button
                   type="button"
                   onClick={() => {
                     onUpdate((p) => ({
                       ...p,
-                      deliverables: [...p.deliverables, "Yeni teslimat kalemi"],
+                      deliverables: [
+                        ...p.deliverables,
+                        t.config.newDeliverableDefault,
+                      ],
                     }));
                     onSpotlightClause("scope");
                   }}
                   className="btn-subtle pressable inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Kalem Ekle
+                  {t.config.addDeliverable}
                 </button>
               </div>
               <div className="space-y-2">
@@ -775,7 +786,7 @@ export function ContractConfigurator({
                     <input
                       type="text"
                       value={item}
-                      aria-label={`Teslimat kalemi ${idx + 1}`}
+                      aria-label={t.config.deliverableItemAria(idx + 1)}
                       onChange={(e) => {
                         const val = e.target.value;
                         onUpdate((p) => ({
@@ -799,7 +810,7 @@ export function ContractConfigurator({
                         }));
                         onSpotlightClause("scope");
                       }}
-                      aria-label={`Teslimat kalemi ${idx + 1} sil`}
+                      aria-label={t.config.deleteDeliverableAria(idx + 1)}
                       className="btn-subtle pressable inline-flex h-9 w-9 shrink-0 items-center justify-center text-[var(--ink-muted)] hover:text-[var(--status-danger-ink)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -811,7 +822,7 @@ export function ContractConfigurator({
           </div>
         )}
 
-        {/* TAB 3: ÜCRET */}
+        {/* TAB 3: FEES & PAYMENT */}
         {activeTab === "ucret" && (
           <div
             id="panel-ucret"
@@ -826,7 +837,7 @@ export function ContractConfigurator({
                     htmlFor="total-amount"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Toplam Bedel
+                    {t.config.totalAmountLabel}
                   </label>
                   <input
                     id="total-amount"
@@ -854,7 +865,7 @@ export function ContractConfigurator({
                     htmlFor="currency-select"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    Para Birimi
+                    {t.config.currencyLabel}
                   </label>
                   <select
                     id="currency-select"
@@ -866,9 +877,9 @@ export function ContractConfigurator({
                     }}
                     className="studio-input"
                   >
-                    <option value="TRY">TRY (Türk Lirası)</option>
-                    <option value="USD">USD (Amerikan Doları)</option>
-                    <option value="EUR">EUR (Avro)</option>
+                    <option value="TRY">{t.config.currencyTry}</option>
+                    <option value="USD">{t.config.currencyUsd}</option>
+                    <option value="EUR">{t.config.currencyEur}</option>
                   </select>
                 </div>
                 <div>
@@ -876,7 +887,7 @@ export function ContractConfigurator({
                     htmlFor="vat-mode"
                     className="mb-1 block text-xs font-medium text-[var(--ink-secondary)]"
                   >
-                    KDV Durumu
+                    {t.config.vatModeLabel}
                   </label>
                   <select
                     id="vat-mode"
@@ -888,22 +899,23 @@ export function ContractConfigurator({
                     }}
                     className="studio-input"
                   >
-                    <option value="haric">KDV Hariç</option>
-                    <option value="dahil">KDV Dahil</option>
-                    <option value="muaf">KDV Muaf / İstisna</option>
+                    <option value="haric">{t.config.vatExcl}</option>
+                    <option value="dahil">{t.config.vatIncl}</option>
+                    <option value="muaf">{t.config.vatExempt}</option>
                   </select>
                 </div>
               </div>
 
               <div className="rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3">
                 <div className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase">
-                  Otomatik Türkçe Yazıyla Tutar
+                  {t.config.amountInWordsHeading}
                 </div>
                 <div className="mt-1 font-mono-code tabular-nums text-sm font-bold text-[var(--ink-primary)]">
-                  {formatCurrencyTR(doc.totalAmount, doc.currency)}
+                  {formatCurrency(doc.totalAmount, doc.currency, docLocale)}
                 </div>
                 <div className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                  Yalnız {numberToTurkishCurrencyWords(doc.totalAmount, doc.currency)}
+                  {t.config.amountInWordsPrefix}{" "}
+                  {numberToCurrencyWords(doc.totalAmount, doc.currency, docLocale)}
                 </div>
               </div>
             </div>
@@ -913,12 +925,18 @@ export function ContractConfigurator({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-xs font-bold text-[var(--ink-primary)] uppercase">
-                    Ön Ödeme ve Aşamalı (Milestone) Takvim
+                    {t.config.milestonesHeading}
                   </h3>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    Toplam Oran: <span className="tabular-nums font-semibold">%{milestonePercentSum}</span> • Aşama Toplamı:{" "}
+                    {t.config.milestoneSummaryRatio}{" "}
+                    <span className="tabular-nums font-semibold">
+                      {locale === "en"
+                        ? `${milestonePercentSum}%`
+                        : `%${milestonePercentSum}`}
+                    </span>{" "}
+                    • {t.config.milestoneSummarySum}{" "}
                     <span className="font-mono-code tabular-nums font-semibold">
-                      {formatCurrencyTR(milestoneSum, doc.currency)}
+                      {formatCurrency(milestoneSum, doc.currency, docLocale)}
                     </span>
                   </p>
                 </div>
@@ -939,7 +957,7 @@ export function ContractConfigurator({
                       className="btn-outline pressable inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold"
                     >
                       <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                      Toplama Eşitle
+                      {t.config.syncToTotal}
                     </button>
                   )}
                   <button
@@ -951,10 +969,12 @@ export function ContractConfigurator({
                           ...p.milestones,
                           {
                             id: `ms-${Date.now()}`,
-                            title: `Aşama ${p.milestones.length + 1}`,
+                            title: t.config.newMilestoneTitle(
+                              p.milestones.length + 1
+                            ),
                             percent: 0,
                             amount: 0,
-                            dueCondition: "İlgili teslimat onayı ile birlikte",
+                            dueCondition: t.config.newMilestoneDue,
                           },
                         ],
                       }));
@@ -963,14 +983,14 @@ export function ContractConfigurator({
                     className="btn-subtle pressable inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Aşama Ekle
+                    {t.config.addMilestone}
                   </button>
                 </div>
               </div>
 
               {doc.milestones.length === 0 ? (
                 <p className="rounded-[var(--radius-control)] border border-dashed border-[var(--border-hairline)] p-3 text-xs text-[var(--ink-muted)]">
-                  Bu şablonda ödeme takvimi bulunmuyor. İsterseniz yukarıdan aşama ekleyebilirsiniz.
+                  {t.config.noMilestonesEmpty}
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -982,7 +1002,7 @@ export function ContractConfigurator({
                       <div className="grid grid-cols-12 gap-2">
                         <div className="col-span-12 sm:col-span-6">
                           <label className="mb-1 block text-[11px] text-[var(--ink-muted)]">
-                            Aşama Adı
+                            {t.config.milestoneNameLabel}
                           </label>
                           <input
                             type="text"
@@ -995,7 +1015,7 @@ export function ContractConfigurator({
                         </div>
                         <div className="col-span-4 sm:col-span-2">
                           <label className="mb-1 block text-[11px] text-[var(--ink-muted)]">
-                            Oran (%)
+                            {t.config.milestonePercentLabel}
                           </label>
                           <input
                             type="number"
@@ -1003,8 +1023,13 @@ export function ContractConfigurator({
                             max={100}
                             value={m.percent}
                             onChange={(e) => {
-                              const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                              const amt = Math.round(((doc.totalAmount * pct) / 100) * 100) / 100;
+                              const pct = Math.max(
+                                0,
+                                Math.min(100, Number(e.target.value) || 0)
+                              );
+                              const amt =
+                                Math.round(((doc.totalAmount * pct) / 100) * 100) /
+                                100;
                               updateMilestone(idx, { percent: pct, amount: amt });
                             }}
                             className="studio-input font-mono-code tabular-nums !h-8 !min-h-0 !text-xs"
@@ -1012,7 +1037,7 @@ export function ContractConfigurator({
                         </div>
                         <div className="col-span-6 sm:col-span-3">
                           <label className="mb-1 block text-[11px] text-[var(--ink-muted)]">
-                            Tutar ({doc.currency})
+                            {t.config.milestoneAmountLabel} ({doc.currency})
                           </label>
                           <input
                             type="number"
@@ -1038,7 +1063,7 @@ export function ContractConfigurator({
                               }));
                               onSpotlightClause("payment");
                             }}
-                            aria-label={`${m.title} aşamasını sil`}
+                            aria-label={t.config.deleteMilestoneAria(m.title)}
                             className="btn-subtle pressable inline-flex h-8 w-8 items-center justify-center text-[var(--ink-muted)] hover:text-[var(--status-danger-ink)]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1046,7 +1071,7 @@ export function ContractConfigurator({
                         </div>
                         <div className="col-span-12">
                           <label className="mb-1 block text-[11px] text-[var(--ink-muted)]">
-                            Ödeme Koşulu / Vade
+                            {t.config.milestoneDueLabel}
                           </label>
                           <input
                             type="text"
@@ -1068,7 +1093,7 @@ export function ContractConfigurator({
           </div>
         )}
 
-        {/* TAB 4: KORUMA MADDELERİ */}
+        {/* TAB 4: PROTECTION MODULES */}
         {activeTab === "koruma" && (
           <div
             id="panel-koruma"
@@ -1077,14 +1102,13 @@ export function ContractConfigurator({
             className="space-y-3"
           >
             <p className="text-xs text-[var(--ink-secondary)]">
-              Aşağıdaki hukuki koruma modüllerini açıp kapattığınızda sağdaki A4 sözleşmesinde
-              maddeler FLIP animasyonuyla yerleşir ve tüm madde numaraları anında yeniden sayılır.
+              {t.config.protectionsIntro}
             </p>
 
             {/* 1. IP Transfer */}
             <ProtectionSwitchCard
-              title="Fikri Mülkiyet ve Kaynak Kod Devri"
-              description="5846 sayılı FSEK kapsamında kaynak kod ve tasarım haklarının devir zamanını belirler."
+              title={t.config.prot.ipTitle}
+              description={t.config.prot.ipDesc}
               checked={doc.protections.ipTransfer.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1098,7 +1122,7 @@ export function ContractConfigurator({
               }}
             >
               <label className="mb-1 block text-[11px] font-medium text-[var(--ink-secondary)]">
-                Hakların Devir Zamanı
+                {t.config.prot.ipTimingLabel}
               </label>
               <select
                 value={doc.protections.ipTransfer.timing}
@@ -1115,15 +1139,15 @@ export function ContractConfigurator({
                 }}
                 className="studio-input !h-8 !min-h-0 !text-xs"
               >
-                <option value="full-payment">Tam Ödeme Sonrası Devir (Önerilen)</option>
-                <option value="delivery">Fiili Teslim Anında Devir</option>
+                <option value="full-payment">{t.config.prot.ipFullPayment}</option>
+                <option value="delivery">{t.config.prot.ipDelivery}</option>
               </select>
             </ProtectionSwitchCard>
 
             {/* 2. Revision Limit */}
             <ProtectionSwitchCard
-              title="Ücretsiz Revizyon Turu Sınırı"
-              description="Sınırsız revizyon döngüsünü önler; aşan taleplerin ek ücretini netleştirir."
+              title={t.config.prot.revTitle}
+              description={t.config.prot.revDesc}
               checked={doc.protections.revisionLimit.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1139,7 +1163,7 @@ export function ContractConfigurator({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                    Ücretsiz Revizyon Turu
+                    {t.config.prot.revRoundsLabel}
                   </label>
                   <select
                     value={doc.protections.revisionLimit.freeRounds}
@@ -1161,14 +1185,14 @@ export function ContractConfigurator({
                   >
                     {[1, 2, 3, 4, 5].map((n) => (
                       <option key={n} value={n}>
-                        {n} Tur
+                        {n} {t.config.prot.revRoundsUnit}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                    Ek Tur Ücreti ({doc.currency})
+                    {t.config.prot.revExtraFeeLabel} ({doc.currency})
                   </label>
                   <input
                     type="number"
@@ -1176,7 +1200,10 @@ export function ContractConfigurator({
                     step={250}
                     value={doc.protections.revisionLimit.extraRoundFee}
                     onChange={(e) => {
-                      const extraRoundFee = Math.max(0, Number(e.target.value) || 0);
+                      const extraRoundFee = Math.max(
+                        0,
+                        Number(e.target.value) || 0
+                      );
                       onUpdate((p) => ({
                         ...p,
                         protections: {
@@ -1197,8 +1224,8 @@ export function ContractConfigurator({
 
             {/* 3. Confidentiality */}
             <ProtectionSwitchCard
-              title="Gizlilik ve Ticari Sır Yükümlülüğü"
-              description="Kaynak kod, müşteri verisi ve ticari bilgilerin paylaşımını süre sınırlı yasaklar."
+              title={t.config.prot.confTitle}
+              description={t.config.prot.confDesc}
               checked={doc.protections.confidentiality.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1215,7 +1242,7 @@ export function ContractConfigurator({
               }}
             >
               <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                Sözleşme Sonrası Gizlilik Süresi
+                {t.config.prot.confYearsLabel}
               </label>
               <select
                 value={doc.protections.confidentiality.years}
@@ -1237,7 +1264,7 @@ export function ContractConfigurator({
               >
                 {[1, 2, 3, 5, 10].map((y) => (
                   <option key={y} value={y}>
-                    {y} Yıl
+                    {y} {t.config.prot.confYearsUnit}
                   </option>
                 ))}
               </select>
@@ -1245,8 +1272,8 @@ export function ContractConfigurator({
 
             {/* 4. Non-Compete */}
             <ProtectionSwitchCard
-              title="Rekabet Yasağı ve Personel Ayartmama"
-              description="Proje ekibi ve münhasır müşterilerin sözleşme dışı yönlendirilmesini önler."
+              title={t.config.prot.ncTitle}
+              description={t.config.prot.ncDesc}
               checked={doc.protections.nonCompete.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1260,7 +1287,7 @@ export function ContractConfigurator({
               }}
             >
               <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                Süre (Ay)
+                {t.config.prot.ncMonthsLabel}
               </label>
               <select
                 value={doc.protections.nonCompete.months}
@@ -1279,7 +1306,7 @@ export function ContractConfigurator({
               >
                 {[6, 12, 18, 24].map((m) => (
                   <option key={m} value={m}>
-                    {m} Ay
+                    {m} {t.config.prot.ncMonthsUnit}
                   </option>
                 ))}
               </select>
@@ -1287,8 +1314,8 @@ export function ContractConfigurator({
 
             {/* 5. Late Penalty */}
             <ProtectionSwitchCard
-              title="Gecikme Cezası ve Temerrüt"
-              description="Vadesi geçen ödeme veya geciken teslimat için üst sınırlı günlük binde oranı ekler."
+              title={t.config.prot.lateTitle}
+              description={t.config.prot.lateDesc}
               checked={doc.protections.latePenalty.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1302,7 +1329,7 @@ export function ContractConfigurator({
               }}
             >
               <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                Günlük Gecikme Oranı (Binde ‰)
+                {t.config.prot.lateRateLabel}
               </label>
               <select
                 value={doc.protections.latePenalty.dailyPermille}
@@ -1324,7 +1351,7 @@ export function ContractConfigurator({
               >
                 {[1, 2, 3, 5].map((r) => (
                   <option key={r} value={r}>
-                    Binde {r} (‰{r})
+                    {t.config.prot.lateRatePrefix} {r} (‰{r})
                   </option>
                 ))}
               </select>
@@ -1332,8 +1359,8 @@ export function ContractConfigurator({
 
             {/* 6. Force Majeure */}
             <ProtectionSwitchCard
-              title="Mücbir Sebep"
-              description="Afet, yaygın altyapı kesintisi ve kamu kararlarında yükümlülüklerin askıya alınması."
+              title={t.config.prot.fmTitle}
+              description={t.config.prot.fmDesc}
               checked={doc.protections.forceMajeure.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1349,8 +1376,8 @@ export function ContractConfigurator({
 
             {/* 7. Termination Notice */}
             <ProtectionSwitchCard
-              title="Cayma ve Fesih Bildirim Süresi"
-              description="Yazılı fesih bildirim süresini ve tamamlanan aşamaların mahsubunu düzenler."
+              title={t.config.prot.termTitle}
+              description={t.config.prot.termDesc}
               checked={doc.protections.terminationNotice.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1367,7 +1394,7 @@ export function ContractConfigurator({
               }}
             >
               <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                Önceden Yazılı Bildirim Süresi
+                {t.config.prot.termDaysLabel}
               </label>
               <select
                 value={doc.protections.terminationNotice.noticeDays}
@@ -1389,7 +1416,7 @@ export function ContractConfigurator({
               >
                 {[7, 15, 30, 60].map((d) => (
                   <option key={d} value={d}>
-                    {d} Gün
+                    {d} {t.config.prot.termDaysUnit}
                   </option>
                 ))}
               </select>
@@ -1397,8 +1424,8 @@ export function ContractConfigurator({
 
             {/* 8. Jurisdiction Province */}
             <ProtectionSwitchCard
-              title="Uyuşmazlık ve Yetkili Mahkeme"
-              description="Türkiye Cumhuriyeti kanunları ve seçilen ilin mahkeme/icra dairelerini yetkilendirir."
+              title={t.config.prot.jurTitle}
+              description={t.config.prot.jurDesc}
               checked={doc.protections.jurisdiction.enabled}
               onToggle={(enabled) => {
                 onUpdate((p) => ({
@@ -1412,7 +1439,7 @@ export function ContractConfigurator({
               }}
             >
               <label className="mb-1 block text-[11px] text-[var(--ink-secondary)]">
-                Yetkili Mahkeme İli (81 İl)
+                {t.config.prot.jurCityLabel}
               </label>
               <select
                 value={doc.protections.jurisdiction.city}
@@ -1439,7 +1466,7 @@ export function ContractConfigurator({
           </div>
         )}
 
-        {/* TAB 5: ÖZEL MADDELER */}
+        {/* TAB 5: CUSTOM CLAUSES */}
         {activeTab === "maddeler" && (
           <div
             id="panel-maddeler"
@@ -1450,10 +1477,10 @@ export function ContractConfigurator({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-[var(--ink-primary)]">
-                  Özel Maddeler
+                  {t.config.customClausesHeading}
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Eklediğiniz maddeler yürürlük maddesinden hemen önce otomatik numaralandırılır.
+                  {t.config.customClausesDesc}
                 </p>
               </div>
               <button
@@ -1466,10 +1493,8 @@ export function ContractConfigurator({
                       ...p.customClauses,
                       {
                         id,
-                        title: "ÜÇÜNCÜ PARTİ LİSANS VE SUNUCU GİDERLERİ",
-                        paragraphs: [
-                          "Projenin çalışması için gereken alan adı, bulut sunucu, e-posta servisi ve üçüncü parti API abonelikleri doğrudan Hizmet Alan adına açılır ve Hizmet Alan tarafından karşılanır.",
-                        ],
+                        title: t.config.defaultCustomTitle,
+                        paragraphs: [t.config.defaultCustomBody],
                       },
                     ],
                   }));
@@ -1478,17 +1503,17 @@ export function ContractConfigurator({
                 className="btn-ink pressable inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Özel Madde Ekle
+                {t.config.addCustomClause}
               </button>
             </div>
 
             {doc.customClauses.length === 0 ? (
               <div className="rounded-[var(--radius-card)] border border-dashed border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-6 text-center">
                 <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                  Henüz özel madde eklenmedi
+                  {t.config.noCustomClausesTitle}
                 </p>
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                  Portföy izni, bulut maliyeti, donanım teslimi veya özel SLA koşulu eklemek için yukarıdaki düğmeyi ya da Madde Asistanını kullanın.
+                  {t.config.noCustomClausesDesc}
                 </p>
               </div>
             ) : (
@@ -1497,7 +1522,7 @@ export function ContractConfigurator({
                   <div key={clause.id} className="surface-card space-y-2.5 p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono-code text-[11px] font-semibold text-[var(--ink-muted)]">
-                        ÖZEL MADDE #{idx + 1}
+                        {t.config.customClauseTag(idx + 1)}
                       </span>
                       <button
                         type="button"
@@ -1509,17 +1534,17 @@ export function ContractConfigurator({
                             ),
                           }))
                         }
-                        aria-label={`${clause.title} özel maddesini sil`}
+                        aria-label={t.config.deleteCustomClauseAria(clause.title)}
                         className="btn-subtle pressable inline-flex items-center gap-1 px-2 py-1 text-xs text-[var(--status-danger-ink)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Sil
+                        {t.config.deleteBtn}
                       </button>
                     </div>
                     <input
                       type="text"
                       value={clause.title}
-                      aria-label={`Özel madde ${idx + 1} başlığı`}
+                      aria-label={t.config.customClauseTitleAria(idx + 1)}
                       onChange={(e) => {
                         const val = e.target.value;
                         onUpdate((p) => ({
@@ -1530,13 +1555,13 @@ export function ContractConfigurator({
                         }));
                         onSpotlightClause(`custom-${clause.id}`);
                       }}
-                      placeholder="Madde başlığı"
+                      placeholder={t.config.customClauseTitlePlaceholder}
                       className="studio-input font-semibold"
                     />
                     <textarea
                       rows={3}
                       value={clause.paragraphs.join("\n")}
-                      aria-label={`Özel madde ${idx + 1} metni`}
+                      aria-label={t.config.customClauseBodyAria(idx + 1)}
                       onChange={(e) => {
                         const lines = e.target.value.split("\n");
                         onUpdate((p) => ({
@@ -1547,7 +1572,7 @@ export function ContractConfigurator({
                         }));
                         onSpotlightClause(`custom-${clause.id}`);
                       }}
-                      placeholder="Her satır ayrı bir alt fıkra (X.1, X.2) olarak dizilir."
+                      placeholder={t.config.customClauseBodyPlaceholder}
                       className="studio-input resize-y"
                     />
                   </div>
@@ -1560,18 +1585,18 @@ export function ContractConfigurator({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-xs font-bold text-[var(--ink-primary)]">
-                    Sürüm Karşılaştırma Referansı (İlk Taslak)
+                    {t.config.baselineHeading}
                   </h3>
                   <p className="text-[11px] text-[var(--ink-muted)]">
-                    Mevcut metni yeni karşılaştırma temeli olarak kaydedin; sonraki müşteri revizelerini Sürüm Farkı sekmesinde izleyin.
+                    {t.config.baselineDesc}
                   </p>
                 </div>
                 <IconMorphButton
                   active={baselineFlash}
                   defaultIcon={<RefreshCw className="h-3.5 w-3.5" />}
                   activeIcon={<Check className="h-3.5 w-3.5" />}
-                  defaultLabel="İlk Taslağı Güncelle"
-                  activeLabel="Referans Güncellendi"
+                  defaultLabel={t.config.updateBaseline}
+                  activeLabel={t.config.baselineUpdated}
                   onClick={() => {
                     onCaptureBaseline();
                     setBaselineFlash(true);
@@ -1584,7 +1609,7 @@ export function ContractConfigurator({
           </div>
         )}
 
-        {/* TAB 6: İMZA VE KRİPTOGRAFİK MÜHÜR */}
+        {/* TAB 6: SIGNATURES & CRYPTOGRAPHIC SEAL */}
         {activeTab === "imza" && (
           <div
             id="panel-imza"
@@ -1593,8 +1618,11 @@ export function ContractConfigurator({
             className="space-y-4"
           >
             <SignaturePadPanel
+              locale={locale}
               partyLabel={doc.provider.roleLabel}
-              partyDefaultName={doc.provider.representative || doc.provider.fullName}
+              partyDefaultName={
+                doc.provider.representative || doc.provider.fullName
+              }
               signature={doc.providerSignature}
               onChange={(next) =>
                 onUpdate((p) => ({ ...p, providerSignature: next }))
@@ -1603,8 +1631,11 @@ export function ContractConfigurator({
             />
 
             <SignaturePadPanel
+              locale={locale}
               partyLabel={doc.client.roleLabel}
-              partyDefaultName={doc.client.representative || doc.client.fullName}
+              partyDefaultName={
+                doc.client.representative || doc.client.fullName
+              }
               signature={doc.clientSignature}
               onChange={(next) =>
                 onUpdate((p) => ({ ...p, clientSignature: next }))
@@ -1620,18 +1651,18 @@ export function ContractConfigurator({
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-bold text-[var(--ink-primary)]">
-                    Web Crypto SHA-256 Belge Bütünlük Mührü
+                    {t.config.sealHeading}
                   </h3>
                   <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                    Sözleşme metni, taraflar, ödeme takvimi ve imzalar tarayıcınızın{" "}
-                    <code className="text-[11px]">crypto.subtle.digest</code> motoruyla deterministik
-                    olarak özetlenir ve A4 alt bilgisine QR kod ile işlenir.
+                    {t.config.sealDescBefore}{" "}
+                    <code className="text-[11px]">crypto.subtle.digest</code>{" "}
+                    {t.config.sealDescAfter}
                   </p>
 
                   {seal && (
                     <div className="mt-2.5 rounded-[var(--radius-control)] border border-[var(--status-verified-border)] bg-[var(--status-verified-bg)] p-2.5">
                       <div className="text-[11px] font-bold text-[var(--status-verified-ink)]">
-                        MÜHÜRLENDİ • {seal.algorithm}
+                        {t.config.sealedBadge} • {seal.algorithm}
                       </div>
                       <div className="font-mono-code mt-1 break-all text-[11px] text-[var(--status-verified-ink)]">
                         {seal.hash}
@@ -1649,10 +1680,10 @@ export function ContractConfigurator({
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
                         {isSealing
-                          ? "Mühür Hesaplanıyor..."
+                          ? t.config.sealingBtn
                           : seal
-                            ? "Belgeyi Yeniden Mühürle"
-                            : "Belgeyi Mühürle (SHA-256)"}
+                            ? t.config.resealBtn
+                            : t.config.sealBtn}
                       </span>
                     </button>
 
@@ -1660,8 +1691,8 @@ export function ContractConfigurator({
                       active={jsonFlash}
                       defaultIcon={<Download className="h-3.5 w-3.5" />}
                       activeIcon={<Check className="h-3.5 w-3.5" />}
-                      defaultLabel=".bozkirsozlesme.json İndir"
-                      activeLabel="Paket İndirildi"
+                      defaultLabel={t.config.downloadJson}
+                      activeLabel={t.config.jsonDownloaded}
                       onClick={() => {
                         onDownloadSignedJson();
                         setJsonFlash(true);
