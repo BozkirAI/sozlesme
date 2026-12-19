@@ -46,40 +46,11 @@
       :root[data-theme="dark"] .boot-logo-dark { display: block; }
       :root[data-theme="dark"] .boot-logo-light { display: none; }
     </style>
-    <script>
-      try {
-        var preset = localStorage.getItem("bozkir-sozlesme-theme-preset");
-        var osDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var darkPresets = { "bw-dark": "#000000", midnight: "#0b0f17" };
-        var lightPresets = { "bw-light": "#ffffff", paper: "#f7f4ec" };
-        var chosen = preset || (osDark ? "bw-dark" : "bw-light");
-        var validPreset = darkPresets[chosen] || lightPresets[chosen] ? chosen : osDark ? "bw-dark" : "bw-light";
-        var isDark = Boolean(darkPresets[validPreset]);
-        var mode = isDark ? "dark" : "light";
-        var bg = darkPresets[validPreset] || lightPresets[validPreset] || "#ffffff";
-        var ink = isDark ? "#ffffff" : "#000000";
-        var root = document.documentElement;
-        root.dataset.theme = mode;
-        root.dataset.preset = validPreset;
-        root.style.setProperty("--boot-bg", bg);
-        root.style.setProperty("--boot-ink", ink);
-        var cs = document.querySelector('meta[name="color-scheme"]');
-        if (cs) cs.setAttribute("content", mode);
-        var tc = document.createElement("meta");
-        tc.name = "theme-color";
-        tc.id = "theme-color-override";
-        tc.content = bg;
-        document.head.appendChild(tc);
-        if (localStorage.getItem("bozkir-sozlesme-low-ram") === "1") {
-          root.dataset.animations = "off";
-          root.dataset.effects = "off";
-        }
-      } catch (e) {}
-    </script>
-    <title>BozkırEdu Sözleşme Stüdyosu — Çevrimdışı Dinamik Sözleşme, İmza ve SHA-256 Mühür</title>
+    <script src="./boot.js"></script>
+    <title>BozkırEdu Sözleşme Stüdyosu — Türkçe Sözleşme Şablonu, İmza ve SHA-256 Bütünlük Özeti</title>
     <meta
       name="description"
-      content="Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız, filigransız ve çevrimdışı Türkçe sözleşme hazırlama, el yazısı imza, Web Crypto SHA-256 belge bütünlük mührü ve vektörel A4 PDF platformu."
+      content="Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız, filigransız Türkçe sözleşme şablonu, el yazısı imza, Web Crypto SHA-256 bütünlük özeti ve vektörel A4 PDF platformu. Varsayılan yerel modda 0 KB dış veri çıkışı."
     />
     <meta
       name="keywords"
@@ -100,7 +71,7 @@
     />
     <meta
       property="og:description"
-      content="6 kapsamlı Türkçe şablon, dinamik koruma maddeleri, çift taraflı el yazısı imza/kaşe, Web Crypto SHA-256 belge mührü, sürüm farkı (diff) ve vektörel A4 PDF çıktısı. %100 çevrimdışı."
+      content="6 kapsamlı Türkçe sözleşme şablonu, dinamik koruma maddeleri, çift taraflı el yazısı imza/kaşe, Web Crypto SHA-256 bütünlük özeti, sürüm farkı (diff) ve vektörel A4 PDF çıktısı. Varsayılan yerel modda 0 KB dış veri çıkışı."
     />
     <meta property="og:url" content="https://sozlesme.bozkiredu.org/" />
     <meta
@@ -118,7 +89,7 @@
     />
     <meta
       name="twitter:description"
-      content="Ücretsiz, reklamsız, filigransız ve çevrimdışı Türkçe sözleşme stüdyosu: el yazısı imza, SHA-256 bütünlük mührü, sürüm diff ve vektörel A4 PDF."
+      content="Ücretsiz, reklamsız, filigransız Türkçe sözleşme şablonu stüdyosu: el yazısı imza, SHA-256 bütünlük özeti, sürüm diff ve vektörel A4 PDF."
     />
     <meta
       name="twitter:image"
@@ -133,7 +104,7 @@
             "name": "BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu",
             "alternateName": "BozkırEdu Sözleşme",
             "url": "https://sozlesme.bozkiredu.org/",
-            "description": "Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız, filigransız ve çevrimdışı çalışabilen dinamik maddeli Türkçe sözleşme oluşturma, çift taraflı el yazısı imza/kaşe, Web Crypto SHA-256 bütünlük mührü ve vektörel A4 PDF üretme platformu.",
+            "description": "Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için ücretsiz, reklamsız, filigransız Türkçe sözleşme şablonu oluşturma, çift taraflı el yazısı imza/kaşe, Web Crypto SHA-256 bütünlük özeti ve vektörel A4 PDF üretme platformu. Varsayılan yerel modda 0 KB dış veri çıkışı vardır; yalnızca kullanıcı kendi API anahtarıyla isteğe bağlı OpenRouter AI özelliğini etkinleştirirse seçili taslak metin OpenRouter API'ye gönderilir.",
             "inLanguage": "tr",
             "applicationCategory": "BusinessApplication",
             "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS",
@@ -154,11 +125,11 @@
               "priceCurrency": "TRY"
             },
             "featureList": [
-              "6 kapsamlı Türkçe sözleşme ve tutanak şablonu",
+              "6 kapsamlı Türkçe sözleşme şablonu",
               "Dinamik koruma maddeleri ve otomatik yeniden numaralandırma",
               "Türkçe yazıyla otomatik tutar ve aşamalı ödeme takvimi",
               "Çift taraflı hız duyarlı el yazısı imza, kaligrafi ve PNG firma kaşesi",
-              "Web Crypto SHA-256 belge bütünlük mührü ve çevrimdışı doğrulama kapısı",
+              "Web Crypto SHA-256 bütünlük özeti ve çevrimdışı doğrulama kapısı",
               "İlk taslak ile güncel taslak arası kelime düzeyinde sürüm farkı (diff)",
               "Vektörel A4 PDF baskı çıktısı ve çevrimdışı PWA desteği"
             ]
@@ -171,7 +142,7 @@
                 "name": "BozkırEdu Sözleşme Stüdyosu verilerimi bir sunucuya gönderir mi?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Hayır. Tüm sözleşme şablonları, taraf bilgileri, imzalar, kaşeler ve SHA-256 doğrulama işlemleri yalnızca kendi tarayıcınızda çalışır. Firma profilleri cihazınızdaki IndexedDB deposunda kalır."
+                  "text": "Varsayılan yerel modda 0 KB dış veri çıkışı vardır; tüm sözleşme şablonları, taraf bilgileri, imzalar, kaşeler ve SHA-256 doğrulama işlemleri yalnızca kendi tarayıcınızda çalışır. Yalnızca kullanıcı kendi API anahtarıyla isteğe bağlı OpenRouter AI özelliğini etkinleştirirse seçili taslak metin OpenRouter API'ye gönderilir."
                 }
               },
               {

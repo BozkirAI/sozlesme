@@ -22,8 +22,8 @@ export function persistLocale(locale: AppLocale): void {
     document.documentElement.lang = locale;
     document.title =
       locale === "en"
-        ? "BozkırEdu × KonPLR Contract Studio — Offline Dynamic Contracts, Signatures & SHA-256 Seal"
-        : "BozkırEdu Sözleşme Stüdyosu — Çevrimdışı Dinamik Sözleşme, İmza ve SHA-256 Mühür";
+        ? "BozkırEdu × KonPLR Contract Studio — Offline Contract Templates, Signatures & SHA-256 Integrity Digest"
+        : "BozkırEdu Sözleşme Stüdyosu — Türkçe Sözleşme Şablonu, İmza ve SHA-256 Bütünlük Özeti";
   }
 }
 
@@ -84,6 +84,8 @@ export interface UiStrings {
     disclaimerAria: string;
     disclaimerLabel: string;
     disclaimerBody: string;
+    privacyNoteLabel: string;
+    privacyNoteBody: string;
     developerLabel: string;
     licenseShort: string;
     mtalLink: string;
@@ -263,6 +265,7 @@ export interface UiStrings {
     pageLabel: (current: number, total: number) => string;
     qrTitle: string;
     qrAria: string;
+    printDisclaimer: string;
   };
   verify: {
     badge: string;
@@ -383,33 +386,36 @@ const TR_STRINGS: UiStrings = {
     preview: "A4 Önizleme",
   },
   landing: {
-    badgeOffline: "Sunucusuz ve %100 Çevrimdışı PWA",
-    badgeCrypto: "Web Crypto SHA-256 Bütünlük Mührü",
+    badgeOffline: "Yerel Modda 0 KB Dış Veri • Çevrimdışı PWA",
+    badgeCrypto: "Web Crypto SHA-256 Bütünlük Özeti",
     badgeLicense: "MIT Açık Kaynak • Reklamsız ve Filigransız",
     heroTitle: "BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu",
     heroSubtitle:
-      "Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için tarayıcıda çalışan dinamik maddeli sözleşme stüdyosu. Çift taraflı el yazısı imza ekleyin, belgeyi SHA-256 ile mühürleyin ve filigransız vektörel A4 PDF alın.",
+      "Yazılımcılar, tasarımcılar, serbest çalışanlar ve kurumlar için tarayıcıda çalışan dinamik maddeli Türkçe sözleşme şablonu stüdyosu. Çift taraflı el yazısı imza ekleyin, belgeye SHA-256 bütünlük özeti işleyin ve filigransız vektörel A4 PDF alın.",
     ctaOpenStudio: "Stüdyoyu Aç",
     ctaVerify: "Belge Doğrula (SHA-256)",
     ctaDiff: "Sürüm Farkı İncele",
-    templatesHeading: "6 Kapsamlı Sözleşme Şablonu",
+    templatesHeading: "6 Kapsamlı Türkçe Sözleşme Şablonu",
     templatesSubtitle:
       "Bir şablon seçin; tarafları, ödeme takvimini ve koruma maddelerini canlı A4 kâğıdı üzerinde düzenleyin.",
     startWithTemplate: "Şablonla Başla",
     capabilitiesAria: "Öne çıkan stüdyo özellikleri",
-    cap1Title: "Web Crypto SHA-256 Mührü ve Doğrulama Kapısı",
+    cap1Title: "Web Crypto SHA-256 Bütünlük Özeti ve Doğrulama Kapısı",
     cap1Desc:
-      "Sözleşme metni, tutarlar ve imzalar tarayıcınızın yerleşik kriptografi motoruyla özetlenir. Sonradan tek bir virgül bile değiştirilse doğrulama kapısı sahteciliği yakalar.",
+      "Sözleşme metni, tutarlar ve imzalar tarayıcınızın yerleşik kriptografi motoruyla özetlenir. Sonradan tek bir virgül bile değiştirilse doğrulama kapısı değişikliği yakalar.",
     cap2Title: "Madde Bazlı Sürüm Farkı (Diff) İnceleyicisi",
     cap2Desc:
       "Müşteri revizesi geldiğinde İlk Taslak ile Güncel Taslak arasındaki eklenen ve silinen kelimeleri madde bazında yeşil ve kırmızı vurgularla inceleyin.",
     cap3Title: "Çift Taraflı El Yazısı İmza ve Vektörel A4 PDF",
     cap3Desc:
       "Hız duyarlı Bézier mürekkep çizimi, kaligrafik imza ve PNG firma kaşesi ekleyin; sayfa kırılımı korumalı, QR kodlu ve filigransız A4 çıktı alın.",
-    disclaimerAria: "Hukuki bilgilendirme",
+    disclaimerAria: "Hukuki bilgilendirme ve gizlilik şerhi",
     disclaimerLabel: "Şeffaf Bilgilendirme:",
     disclaimerBody:
-      "Bu platformda sunulan şablonlar genel ticari örnek niteliğindedir ve resmi avukatlık ya da hukuk müşavirliği hizmeti yerine geçmez. Yüksek tutarlı veya özel düzenlemeye tabi sözleşmelerde yetkili bir hukukçudan görüş almanız önerilir.",
+      "Bu platformda sunulan şablonlar genel ticari örnek niteliğindedir; 5070 sayılı Kanun kapsamında güvenli/nitelikli elektronik imza veya hukuki danışmanlık yerine geçmez. İmza öncesi avukat incelemesi önerilir.",
+    privacyNoteLabel: "Yerel Gizlilik ve OpenRouter BYOK:",
+    privacyNoteBody:
+      "Varsayılan yerel modda 0 KB dış veri çıkışı vardır; yalnızca kullanıcı kendi API anahtarıyla isteğe bağlı OpenRouter AI özelliğini etkinleştirirse seçili taslak metin OpenRouter API'ye gönderilir.",
     developerLabel: "Geliştirici:",
     licenseShort: "MIT Lisansı",
     mtalLink: "BozkırEdu MTAL Kampüsü",
@@ -542,7 +548,7 @@ const TR_STRINGS: UiStrings = {
       "Mevcut metni yeni karşılaştırma temeli olarak kaydedin; sonraki müşteri revizelerini Sürüm Farkı sekmesinde izleyin.",
     updateBaseline: "İlk Taslağı Güncelle",
     baselineUpdated: "Referans Güncellendi",
-    sealHeading: "Web Crypto SHA-256 Belge Bütünlük Mührü",
+    sealHeading: "Web Crypto SHA-256 Bütünlük Özeti",
     sealDescBefore:
       "Sözleşme metni, taraflar, ödeme takvimi ve imzalar tarayıcınızın",
     sealDescAfter:
@@ -614,6 +620,8 @@ const TR_STRINGS: UiStrings = {
     pageLabel: (current, total) => `Sayfa ${current} / ${total}`,
     qrTitle: "Çevrimdışı doğrulanabilir belge QR kodu",
     qrAria: "Belge bütünlük QR kodu",
+    printDisclaimer:
+      "Bu belge taslak niteliğindedir; 5070 sayılı Kanun kapsamında güvenli/nitelikli elektronik imza veya hukuki danışmanlık yerine geçmez. İmza öncesi avukat incelemesi önerilir.",
   },
   verify: {
     badge: "Çevrimdışı Web Crypto SHA-256 Doğrulama Kapısı",
@@ -755,8 +763,8 @@ const EN_STRINGS: UiStrings = {
     preview: "A4 Preview",
   },
   landing: {
-    badgeOffline: "Serverless & 100% Offline PWA",
-    badgeCrypto: "Web Crypto SHA-256 Integrity Seal",
+    badgeOffline: "0 KB Outbound in Local Mode • Offline PWA",
+    badgeCrypto: "Web Crypto SHA-256 Integrity Digest",
     badgeLicense: "MIT Open Source • Ad-Free & Watermark-Free",
     heroTitle: "BozkırEdu Contract & Official Record Studio",
     heroSubtitle:
@@ -778,10 +786,13 @@ const EN_STRINGS: UiStrings = {
     cap3Title: "Dual Handwritten Signatures & Vector A4 PDF",
     cap3Desc:
       "Draw velocity-sensitive Bézier ink signatures, generate vector calligraphy, or upload a transparent PNG company stamp with page-break-safe A4 output.",
-    disclaimerAria: "Legal disclaimer",
+    disclaimerAria: "Legal disclaimer and privacy notice",
     disclaimerLabel: "Transparent Notice:",
     disclaimerBody:
-      "Templates provided in this studio are general commercial examples and do not constitute formal legal advice or attorney representation. For high-value or regulated agreements, consult a qualified lawyer.",
+      "Templates provided in this studio are draft commercial examples; they do not constitute a qualified electronic signature under Law No. 5070 or formal legal advice. Legal counsel review before signing is recommended.",
+    privacyNoteLabel: "Local Privacy & OpenRouter BYOK:",
+    privacyNoteBody:
+      "In default local mode there is 0 KB of outbound data; selected draft text is sent to the OpenRouter API only if the user enables the optional OpenRouter AI feature with their own API key.",
     developerLabel: "Developer:",
     licenseShort: "MIT License",
     mtalLink: "BozkırEdu MTAL Campus",
@@ -987,6 +998,8 @@ const EN_STRINGS: UiStrings = {
     pageLabel: (current, total) => `Page ${current} / ${total}`,
     qrTitle: "Offline verifiable document QR code",
     qrAria: "Document integrity QR code",
+    printDisclaimer:
+      "This document is a draft template; it does not constitute a qualified electronic signature under Law No. 5070 or formal legal advice. Legal counsel review before signing is recommended.",
   },
   verify: {
     badge: "Offline Web Crypto SHA-256 Verification Gate",

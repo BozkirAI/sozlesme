@@ -348,6 +348,10 @@ export function OpenRouterDrawer({
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{running ? t.ai.runningBtn : t.ai.runBtn}</span>
             </button>
+
+            <p className="m-0 text-[11px] leading-relaxed text-[var(--ink-muted)]">
+              {t.landing.privacyNoteBody}
+            </p>
           </div>
 
           {error && (

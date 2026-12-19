@@ -190,7 +190,7 @@ export function LandingShowcase({
         </div>
       </section>
 
-      {/* Transparent Legal Notice */}
+      {/* Transparent Legal & BYOK Privacy Notice */}
       <aside
         aria-label={t.landing.disclaimerAria}
         className="flex items-start gap-3 rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)]"
@@ -199,11 +199,19 @@ export function LandingShowcase({
           className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-primary)]"
           aria-hidden="true"
         />
-        <div>
-          <strong className="font-semibold text-[var(--ink-primary)]">
-            {t.landing.disclaimerLabel}
-          </strong>{" "}
-          {t.landing.disclaimerBody}
+        <div className="space-y-1.5">
+          <p className="m-0">
+            <strong className="font-semibold text-[var(--ink-primary)]">
+              {t.landing.disclaimerLabel}
+            </strong>{" "}
+            {t.landing.disclaimerBody}
+          </p>
+          <p className="m-0">
+            <strong className="font-semibold text-[var(--ink-primary)]">
+              {t.landing.privacyNoteLabel}
+            </strong>{" "}
+            {t.landing.privacyNoteBody}
+          </p>
         </div>
       </aside>
 

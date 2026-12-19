@@ -1,7 +1,7 @@
 {
   "name": "BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu",
   "short_name": "BozkırEdu Sözleşme",
-  "description": "Ücretsiz, reklamsız, filigransız ve çevrimdışı dinamik maddeli Türkçe sözleşme oluşturma, el yazısı imza, Web Crypto SHA-256 mühür ve vektörel A4 PDF stüdyosu.",
+  "description": "Ücretsiz, reklamsız, filigransız Türkçe sözleşme şablonu, el yazısı imza, Web Crypto SHA-256 bütünlük özeti ve vektörel A4 PDF stüdyosu. Varsayılan yerel modda çevrimdışı çalışır.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -37,7 +37,7 @@
 
 BozkırEdu Sözleşme ve Resmi Tutanak Stüdyosu, **Deniz Çınar Güven (BozkırAI / BozkırEdu)** tarafından MIT lisansıyla geliştirilen, tarayıcıda tamamen çevrimdışı çalışan açık kaynaklı bir web uygulamasıdır. Üyelik, arka uç veritabanı, izleme çerezi veya gizli ücret bulunmaz. Taraf bilgileri, kayıtlı firma profilleri (`IndexedDB`), el yazısı imzalar, PNG kaşeler ve SHA-256 bütünlük doğrulaması yalnızca kendi cihazınızda işlenir.
 
-> **Hukuki bilgilendirme:** Uygulama içindeki şablonlar genel ticari örnek niteliğindedir ve resmi avukatlık ya da hukuk müşavirliği yerine geçmez. Yüksek tutarlı veya özel mevzuata tabi sözleşmelerde bir avukat görüşü almanız önerilir.
+> **Hukuki bilgilendirme ve gizlilik şerhi:** Uygulama içindeki şablonlar genel ticari örnek niteliğindedir; 5070 sayılı Kanun kapsamında güvenli/nitelikli elektronik imza veya hukuki danışmanlık yerine geçmez. İmza öncesi avukat incelemesi önerilir. Varsayılan yerel modda 0 KB dış veri çıkışı vardır; yalnızca kullanıcı kendi API anahtarıyla isteğe bağlı OpenRouter AI özelliğini etkinleştirirse seçili taslak metin OpenRouter API'ye gönderilir.
 
 ## Neler sunar
 

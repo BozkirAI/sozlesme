@@ -499,55 +499,64 @@ export function A4PreviewPaper({
           </div>
         </section>
 
-        {/* Official SHA-256 Integrity Seal + Offline Vector QR Footer */}
-        <footer className="a4-avoid-break a4-print-footer mt-7 flex items-center justify-between gap-4 border-t border-black pt-3 text-[7.8pt] text-neutral-800">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold tracking-wide text-black uppercase">
-                {t.a4.integrityHeading}
-              </span>
-              {seal && (
-                <span
-                  key={`seal-badge-${sealBadgePulse}`}
-                  className="stamp-impact-animate inline-flex items-center gap-1 rounded border border-emerald-700 bg-emerald-50 px-1.5 py-0.5 font-mono-code text-[7.2pt] font-bold text-emerald-900"
-                >
-                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  {t.a4.verifiedBadge}
+        {/* Official SHA-256 Integrity Digest + Offline Vector QR Footer */}
+        <footer className="a4-avoid-break a4-print-footer mt-7 border-t border-black pt-3 text-[7.8pt] text-neutral-800">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold tracking-wide text-black uppercase">
+                  {t.a4.integrityHeading}
                 </span>
-              )}
+                {seal && (
+                  <span
+                    key={`seal-badge-${sealBadgePulse}`}
+                    className="stamp-impact-animate inline-flex items-center gap-1 rounded border border-emerald-700 bg-emerald-50 px-1.5 py-0.5 font-mono-code text-[7.2pt] font-bold text-emerald-900"
+                  >
+                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                    {t.a4.verifiedBadge}
+                  </span>
+                )}
+              </div>
+              <div className="font-mono-code mt-1 break-all text-[7.6pt] text-neutral-900 tabular-nums">
+                {activeHashDisplay}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[7.4pt] text-neutral-600">
+                <span>Ref: {doc.referenceNo}</span>
+                <span>
+                  {t.a4.verifyUrlLabel} sozlesme.bozkiredu.org/#dogrula
+                </span>
+                <span className="tabular-nums">
+                  {t.a4.pageLabel(1, estimatedPages)}
+                </span>
+              </div>
             </div>
-            <div className="font-mono-code mt-1 break-all text-[7.6pt] text-neutral-900 tabular-nums">
-              {activeHashDisplay}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[7.4pt] text-neutral-600">
-              <span>Ref: {doc.referenceNo}</span>
-              <span>
-                {t.a4.verifyUrlLabel} sozlesme.bozkiredu.org/#dogrula
-              </span>
-              <span className="tabular-nums">
-                {t.a4.pageLabel(1, estimatedPages)}
-              </span>
-            </div>
+
+            {qrSvg && (
+              <div
+                className="shrink-0 rounded border border-neutral-300 bg-white p-1"
+                title={t.a4.qrTitle}
+              >
+                <svg
+                  viewBox={qrSvg.viewBox}
+                  width="62"
+                  height="62"
+                  role="img"
+                  aria-label={t.a4.qrAria}
+                  className="block"
+                >
+                  <rect width="100%" height="100%" fill="#ffffff" />
+                  <path d={qrSvg.pathD} fill="#000000" />
+                </svg>
+              </div>
+            )}
           </div>
 
-          {qrSvg && (
-            <div
-              className="shrink-0 rounded border border-neutral-300 bg-white p-1"
-              title={t.a4.qrTitle}
-            >
-              <svg
-                viewBox={qrSvg.viewBox}
-                width="62"
-                height="62"
-                role="img"
-                aria-label={t.a4.qrAria}
-                className="block"
-              >
-                <rect width="100%" height="100%" fill="#ffffff" />
-                <path d={qrSvg.pathD} fill="#000000" />
-              </svg>
-            </div>
-          )}
+          <p
+            data-print-disclaimer="true"
+            className="a4-legal-disclaimer mt-2.5 border-t border-neutral-300 pt-2 text-[7.2pt] leading-[1.38] text-neutral-700"
+          >
+            {t.a4.printDisclaimer}
+          </p>
         </footer>
       </article>
     </section>
